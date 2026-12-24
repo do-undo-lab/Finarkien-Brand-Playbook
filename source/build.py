@@ -31,6 +31,11 @@ g=[x for x in D[34].get_drawings() if x['type']=='s' and x['rect'].width>230 and
 for k,cx in dict(circle=1215,cross=1618,squircle=1558,triangle=1101).items():
     x=min(g,key=lambda x:abs((x['rect'].x0+x['rect'].x1)/2-cx)+(0 if abs((x['rect'].x0+x['rect'].x1)/2-cx)<8 else 999));r=x['rect'];m=max(r.width,r.height)
     shapes[k]=svg(m,m,f'<path fill="currentColor" d="{path(x,r.x0-(m-r.width)/2,r.y0-(m-r.height)/2)}"/>')
+# the four role frames, page 23: each group's outline echoes its shape
+frames=[]
+for x in sorted((x for x in D[22].get_drawings() if x['type']=='s' and x['rect'].width>1500),key=lambda x:x['rect'].y0):
+    r=x['rect'];frames.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 {f(r.width+2)} {f(r.height+2)}"><path fill="none" stroke="currentColor" d="{path(x,r.x0,r.y0)}"/></svg>')
+assert len(frames)==4,len(frames)
 # icons, page 39
 cell={}
 for x in D[38].get_drawings():
@@ -147,7 +152,7 @@ pages={k:head+v+'\n' for k,v in pr.items()};pages['ai-guidelines']=full
 for k,v in pages.items():(A/'prompts'/f'{k}.md').write_text(v)
 (R/'llms.txt').write_text(full)
 sizes={str(p.relative_to(A)):Image.open(p).size for d in('images','illustrations') for p in sorted((A/d).iterdir())}
-(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,bset=bset,dset=dset,deck=deck,bold=bold,line=line,prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
+(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,frames=frames,bset=bset,dset=dset,deck=deck,bold=bold,line=line,prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
 z=R/'finarkein-brand-assets.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
     for p in sorted(A.rglob('*')):
