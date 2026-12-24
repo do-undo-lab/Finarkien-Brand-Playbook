@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+ <g fill="#d6ff58">
+  <circle cx="20" cy="20" r="20"/><circle cx="20" cy="70" r="20"/><circle cx="20" cy="120" r="20"/>
+  <rect x="50" y="0" width="40" height="40" rx="14"/><rect x="100" y="0" width="40" height="40" rx="14"/>
+  <path d="M50 70C50 58 51 50 58 50C65 50 91 63 91 70S65 90 58 90C51 90 50 82 50 70Z"/>
+  <path id="cross" d="M120 59C136 45 155 45 131 70C155 95 136 95 120 81C104 95 85 95 109 70C85 45 104 45 120 59Z"/>
+  <use href="#cross" y="50"/><use href="#cross" x="-50" y="50"/>
+ </g>
+</svg>

@@ -1,0 +1,608 @@
+{
+ "mission": "Empower businesses to reimagine data as more than just a tool for innovation, but a key asset that can power a future of possibilities.",
+ "positioning": "Systems of Intelligence",
+ "about": "We are a privacy-first developer platform helping businesses build fast, secure, and intelligent financial products using India’s public data rails like Account Aggregator, ONDC, and OCEN. We power data-driven solutions across lending, banking, wealth, insurance, and PFM.",
+ "principle": "We believe that real progress demands bold innovation, not reckless shortcuts. When data is used right, innovation and integrity move forward together.",
+ "what": [
+  [
+   "What do we do?",
+   "Creating a framework to help businesses turn their good intentions into concrete actionable plans. This helps them accelerate the pace of innovation without overlooking potential vulnerabilities that could break user trust."
+  ],
+  [
+   "Why do we do this?",
+   "To transform how businesses approach data, from a mere tool to a key asset that serves their users’ best interests. This shift empowers them to innovate without cutting any corners."
+  ],
+  [
+   "How do we do this?",
+   "Identify opportunities and design solutions that accelerate innovation, while building in processes that surface blind spots and ensure data is used the way it’s meant to be."
+  ]
+ ],
+ "traits": [
+  [
+   "Anticipatory",
+   "We stay one question ahead, naming risks before they become outcomes someone has to live with."
+  ],
+  [
+   "Decisive",
+   "We get to the answer first. Complexity stays inside the system; what reaches the reader is a clear call."
+  ],
+  [
+   "Evidence-led",
+   "We show, we don’t claim. Every promise comes with a number, a deployment or a named result."
+  ],
+  [
+   "Accountable",
+   "Consent comes first and data is used only for its intended purpose. We inform decisions; people make them."
+  ],
+  [
+   "Ever-learning",
+   "Our systems get sharper with every decision and every piece of lender feedback, and our language reflects that motion."
+  ],
+  [
+   "Effortless",
+   "Intelligence should feel light. Fewer words, fewer steps, less friction between signal and action."
+  ]
+ ],
+ "action": [
+  [
+   "We believe",
+   "Finance runs on decisions, and the best ones are made before the consequence arrives."
+  ],
+  [
+   "We feel",
+   "Most systems answer too late. Every institution deserves to see what’s coming."
+  ],
+  [
+   "We think",
+   "Intelligence earns its place beside human judgement, never in place of it."
+  ],
+  [
+   "We inspire",
+   "Lenders, insurers and wealth teams to act one question ahead."
+  ],
+  [
+   "We never",
+   "Claim intelligence we can’t prove in outcomes, or decide on someone’s behalf."
+  ],
+  [
+   "We always",
+   "Start with consent, read the full picture forward, and answer first."
+  ]
+ ],
+ "archetypes": [
+  [
+   "Creator",
+   "Innovation",
+   "Expressive, original, imaginative"
+  ],
+  [
+   "Magician",
+   "Power",
+   "Intuitive, insightful, inspiring"
+  ],
+  [
+   "Ruler",
+   "Control",
+   "Confident, competent, responsible"
+  ]
+ ],
+ "spectrum": [
+  [
+   "Trustworthy",
+   "Disruptive",
+   4
+  ],
+  [
+   "Professional",
+   "Playful",
+   2
+  ],
+  [
+   "Premium",
+   "Accessible",
+   2
+  ],
+  [
+   "Minimal",
+   "Bold",
+   2
+  ],
+  [
+   "Legacy",
+   "Challenger",
+   7
+  ],
+  [
+   "High-Tech",
+   "Human-Centric",
+   0
+  ],
+  [
+   "Reserved",
+   "Energetic",
+   6
+  ],
+  [
+   "Conservative",
+   "Experimental",
+   6
+  ]
+ ],
+ "logoUse": [
+  [
+   "horizontal",
+   "Horizontal unit",
+   "The default lockup."
+  ],
+  [
+   "vertical",
+   "Vertical unit",
+   "For square and narrow spaces."
+  ],
+  [
+   "symbol",
+   "Symbol only",
+   "Use only during space constraints."
+  ],
+  [
+   "wordmark",
+   "Type only",
+   "The name without the symbol."
+  ]
+ ],
+ "logoRules": [
+  "Default: Infra Green #132318 logo on Data Beam #E1FF76.",
+  "On Infra Green #132318, reverse the logo to Data Beam #E1FF76.",
+  "The logotype height is X. The symbol height is 2X.",
+  "Gap between symbol and logotype: X/2 when horizontal, X/4 when stacked.",
+  "Keep X/2 clear space on all sides.",
+  "In co-branded lockups, match the partner logo's visual weight and put X/2 padding on both sides of each logo."
+ ],
+ "logoDont": [
+  "Change the orientation to a diagonal",
+  "Use unapproved colour combinations",
+  "Distort the logo or resize any of its elements",
+  "Apply effects or transparency; it is always 100% opaque",
+  "Alter the wordmark or modify the symbol",
+  "Crop it in odd proportions",
+  "Place it on images where it isn’t clearly visible",
+  "Use outdated versions",
+  "Set the logo in Data Beam on a light background",
+  "Recreate it by hand; use the official files",
+  "Crowd it with other elements",
+  "Combine it with other icons into a hybrid mark",
+  "Recolour it to match a partner’s palette"
+ ],
+ "minSizes": [
+  [
+   "Horizontal unit",
+   "32 px",
+   "0.5 in"
+  ],
+  [
+   "Vertical unit",
+   "48 px",
+   "0.75 in"
+  ],
+  [
+   "Symbol",
+   "16 px (favicon only)",
+   "0.5 in"
+  ]
+ ],
+ "groups": {
+  "Primary": "Use for key brand moments: logo, highlights, CTAs.",
+  "Secondary": "Support and complement the primary across layouts.",
+  "Tertiary": "Use sparingly for accents, illustrations, or backgrounds.",
+  "Negative": "Reserved for warnings, errors, or critical states only."
+ },
+ "colors": [
+  [
+   "Data Beam",
+   "E1FF76",
+   "15 0 69 0",
+   "Primary"
+  ],
+  [
+   "Infra Green",
+   "132318",
+   "77 57 75 76",
+   "Primary"
+  ],
+  [
+   "Offlight",
+   "FFFCF5",
+   "0 1 3 0",
+   "Primary"
+  ],
+  [
+   "Green Signal",
+   "558944",
+   "71 26 94 10",
+   "Secondary"
+  ],
+  [
+   "Stack Blue",
+   "43737C",
+   "76 43 43 12",
+   "Secondary"
+  ],
+  [
+   "Prompt Blue",
+   "68ADEB",
+   "55 21 0 0",
+   "Secondary"
+  ],
+  [
+   "Cloud Sync",
+   "AED2FB",
+   "28 9 0 0",
+   "Tertiary"
+  ],
+  [
+   "Ambient Green",
+   "ECF5C5",
+   "7 0 28 0",
+   "Tertiary"
+  ],
+  [
+   "Skylight",
+   "DFECEF",
+   "11 2 4 0",
+   "Tertiary"
+  ],
+  [
+   "Grey",
+   "8D8C83",
+   "47 38 45 5",
+   "Tertiary"
+  ],
+  [
+   "Burnpoint",
+   "4D1D05",
+   "42 80 89 64",
+   "Negative"
+  ],
+  [
+   "Orange Flag",
+   "ED6A42",
+   "2 73 81 0",
+   "Negative"
+  ],
+  [
+   "Low Alert",
+   "F9AD82",
+   "0 38 49 0",
+   "Negative"
+  ]
+ ],
+ "pairsDo": {
+  "Data Beam": [
+   "Infra Green"
+  ],
+  "Infra Green": [
+   "Data Beam",
+   "Cloud Sync",
+   "Ambient Green",
+   "Offlight"
+  ],
+  "Offlight": [
+   "Data Beam",
+   "Stack Blue",
+   "Infra Green",
+   "Green Signal"
+  ],
+  "Green Signal": [
+   "Offlight",
+   "Data Beam"
+  ],
+  "Stack Blue": [
+   "Data Beam",
+   "Offlight",
+   "Cloud Sync",
+   "Skylight"
+  ],
+  "Skylight": [
+   "Stack Blue",
+   "Prompt Blue",
+   "Infra Green"
+  ],
+  "Low Alert": [
+   "Burnpoint",
+   "Orange Flag",
+   "Offlight"
+  ],
+  "Burnpoint": [
+   "Orange Flag",
+   "Low Alert",
+   "Offlight"
+  ],
+  "Orange Flag": [
+   "Offlight",
+   "Burnpoint"
+  ]
+ },
+ "pairsDont": {
+  "Data Beam": [
+   "Offlight",
+   "Skylight",
+   "Low Alert"
+  ],
+  "Offlight": [
+   "Skylight"
+  ],
+  "Infra Green": [
+   "Green Signal",
+   "Burnpoint",
+   "Stack Blue"
+  ],
+  "Orange Flag": [
+   "Stack Blue",
+   "Skylight",
+   "Green Signal"
+  ],
+  "Green Signal": [
+   "Stack Blue",
+   "Burnpoint"
+  ]
+ },
+ "colorRules": [
+  "Ensure sufficient contrast between text, backgrounds and visual elements.",
+  "Use low-contrast combinations only as subtle highlights or supporting elements, never for essential text.",
+  "Keep positive and negative colours separate. Use each only in its context.",
+  "Use colours consistently according to their assigned roles.",
+  "Use accent colours selectively to highlight key information."
+ ],
+ "type": [
+  [
+   "Forma DJR Banner",
+   "H1, titles",
+   "Regular",
+   "1.1",
+   "0.01em"
+  ],
+  [
+   "Forma DJR Deck",
+   "H2, subtitles",
+   "Regular",
+   "1.2",
+   "0.01em"
+  ],
+  [
+   "Forma DJR Text",
+   "Body copy",
+   "Regular, Medium, Bold",
+   "1.4",
+   "0.01em"
+  ],
+  [
+   "DM Mono",
+   "Labels, data, tags, captions",
+   "Medium",
+   "1.05–1.25",
+   "0"
+  ]
+ ],
+ "typeRules": [
+  "Forma DJR line height runs from 1.1 to 1.4: tighter for headlines, looser for body.",
+  "Forma DJR tracking is +10 (0.01em).",
+  "DM Mono tracking is 0, line height 1.05 to 1.25.",
+  "Use DM Mono only for labels, data statistics, tags, captions and similar emphasis. Never for headlines or body paragraphs.",
+  "Forma DJR is licensed through Adobe Fonts. Don’t share the font files; each user needs their own licence."
+ ],
+ "alternatesOn": [
+  "G with beard",
+  "R with curved leg",
+  "J with tail",
+  "I with serif",
+  "Q with tail",
+  "a with tail",
+  "y with tail"
+ ],
+ "alternatesOff": [
+  "Stylistic alternates",
+  "Double-story a",
+  "Curved Vietnamese horn",
+  "l with tail",
+  "High legibility alternates",
+  "Disable high legibility alternates",
+  "Tabular sorts and space"
+ ],
+ "shapes": [
+  [
+   "circle",
+   "Circle",
+   "Focus, isolate"
+  ],
+  [
+   "cross",
+   "Cross",
+   "Blur, unresolved"
+  ],
+  [
+   "triangle",
+   "Triangle",
+   "Momentum, direction"
+  ],
+  [
+   "squircle",
+   "Squircle",
+   "Expand, density"
+  ]
+ ],
+ "shapeRules": [
+  "Every asset is built from these four forms, drawn from the mark.",
+  "Use two shapes at most, in hierarchy: the primary sets the context, the secondary sits inside it as the accent.",
+  "Each shape carries a fixed meaning. Colour is set separately, by state."
+ ],
+ "layers": [
+  [
+   "Surface",
+   "What is seen: the visible world, shown as an image."
+  ],
+  [
+   "Information",
+   "The patterns beneath it, shown as a field of data points."
+  ],
+  [
+   "Reveal",
+   "The insight, picked out in Data Beam on Infra Green."
+  ]
+ ],
+ "layerText": "The visual language represents Finarkein’s ability to look beyond the visible surface and uncover the information, patterns and connections beneath it.",
+ "icons": [
+  "expand",
+  "lock",
+  "strategy",
+  "package",
+  "bank",
+  "star",
+  "cash",
+  "document",
+  "people",
+  "invoice",
+  "money-bag",
+  "target",
+  "user",
+  "link",
+  "tag",
+  "idea",
+  "key",
+  "telescope",
+  "alert",
+  "chart",
+  "shield-check",
+  "apps",
+  "candlestick",
+  "safe"
+ ],
+ "iconRules": [
+  "Outline strokes only, no fill, rounded endpoints.",
+  "Keep icons simple, clear and easy to recognise.",
+  "Use them small: in UI, and for slugs within the shapes.",
+  "For larger spaces, use the illustration or shapes library instead."
+ ],
+ "questions": [
+  [
+   "Grey has the wrong digital value",
+   "Page 24 lists Grey as #DFECEF in the digital table, the same as Skylight. The print table says #8D8C83, which matches the swatch, so this guide uses #8D8C83."
+  ],
+  [
+   "Icon green isn’t in the palette",
+   "The playbook draws its icons in #75943D, and the website’s Figma file uses #759534 as an accent. Neither is in the palette; the nearest colour is Green Signal #558944. This guide shows the icons as the website does, and downloads use Infra Green."
+  ],
+  [
+   "Icon stroke looks too thin",
+   "Page 40 asks for 2.5 px on a 500 px artboard. The icons on page 39 are drawn at about 2.5 px on an 84 px frame, roughly six times heavier. Downloads keep the drawn weight."
+  ],
+  [
+   "Three taglines are in use",
+   "The playbook and finarkein.com both lead with “Systems of Intelligence”, so this guide does too. The site adds “Autonomous Learning Systems for BFSI” beneath it, and “Data for good” still appears in playbook examples."
+  ],
+  [
+   "High-Tech to Human-Centric is unset",
+   "The Brand Spectrum on page 8 has no marked position on this row."
+  ],
+  [
+   "Page 36 repeats a title",
+   "It is headed “Typography System”, but its text describes the brand’s first impression, so another section title was probably intended."
+  ],
+  [
+   "The Illustration Maker’s presets are off-palette",
+   "Its lime is #D8FF5B, not Data Beam #E1FF76. Its cyan #63D0E0 and dark background #0D0E11 aren’t in the palette, and it starts with three shapes where the playbook allows two. The tool is unchanged here; the Illustration page lists settings that match the playbook."
+  ],
+  [
+   "The website uses a neutral that isn’t in the palette",
+   "finarkein.com sets panels in a warm neutral, #F6F2EA. The playbook doesn’t list it. This guide uses it for its own panels only, and leaves it out of the palette and prompts."
+  ],
+  [
+   "Website body text is low contrast",
+   "The website sets body copy in Grey #8D8C83 on Offlight, about 3.3:1. That is below the 4.5:1 usually needed for body text, so this guide uses a darker grey."
+  ]
+ ],
+ "illustration": {
+  "about": "Photos and video are redrawn as a grid of brand shapes. Each tone band gets a shape, so an image reads as data without losing its subject. It is the three-layer model in one step: the surface goes in, and the information comes out.",
+  "settings": [
+   [
+    "Setting",
+    "Positive",
+    "Negative"
+   ],
+   [
+    "Colour preset",
+    "Positive two-color",
+    "Negative two-color"
+   ],
+   [
+    "Darker tones",
+    "Cloud Sync #AED2FB",
+    "Orange Flag #ED6A42"
+   ],
+   [
+    "Lighter tones",
+    "Data Beam #E1FF76",
+    "Low Alert #F9AD82"
+   ],
+   [
+    "Background",
+    "Infra Green #132318",
+    "Burnpoint #4D1D05"
+   ],
+   [
+    "Shadows",
+    "Cross",
+    "Cross"
+   ],
+   [
+    "Midtones and highlights",
+    "Circle",
+    "Circle"
+   ],
+   [
+    "Grid density",
+    "70 to start; higher for detail",
+    "70 to start; higher for detail"
+   ]
+  ],
+  "rules": [
+   "Start with one clear subject on a plain, dark background. Busy scenes turn to noise.",
+   "Use the positive set by default. Keep the negative set for warnings, risk and critical states.",
+   "Use two shapes at most, in line with the shape rules.",
+   "Set both inks and the background by hand, because the tool’s presets are close to the palette but not exact.",
+   "Lower the grid density for small sizes, so each shape stays recognisable.",
+   "Don’t place the logo or text over the shapes. Leave clear background for them.",
+   "Make illustrations in the Illustration Maker. Don’t ask an image model to imitate the style."
+  ],
+  "exports": [
+   [
+    "Still image",
+    "SVG for scaling, PNG for a transparent background"
+   ],
+   [
+    "Video for editing",
+    "MOV, ProRes 4444 with transparency"
+   ],
+   [
+    "Video for the web",
+    "WebM, with a solid background"
+   ]
+  ]
+ },
+ "lineArt": {
+  "about": "Line illustrations explain financial ideas with one familiar object. They are drawn in isometric view with thin Offlight lines on Infra Green, and a single Data Beam accent marks the part that matters.",
+  "items": [
+   "institutional-banking",
+   "insurance",
+   "taxation",
+   "investment",
+   "pension",
+   "financial-signals"
+  ],
+  "rules": [
+   "One object per illustration, in isometric view.",
+   "Thin, even lines in Offlight on Infra Green. No shading.",
+   "Use one Data Beam accent, on the detail that carries the meaning."
+  ]
+ },
+ "fontFeatures": "\"ss01\", \"ss02\", \"ss04\", \"ss06\", \"ss07\", \"ss08\", \"ss10\""
+}
