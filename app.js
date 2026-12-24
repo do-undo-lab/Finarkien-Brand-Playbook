@@ -75,8 +75,7 @@ const P=[
  row('Minimum size',table(['Version','Screen','Print'],C.minSizes),'Never go smaller than this.'),
  wide('Misuse','Keep the logo as supplied. Never do any of these.',`<div class="mis">${pan(img('images/misuse1.webp',''))}${pan(img('images/misuse2.webp',''))}</div><div class="mlist">${rules(C.logoDont)}</div>`)]],
 ['Colour','Colour','Colour is our visual mood. It brings personality, energy and consistency to every touchpoint. Data Beam and Infra Green lead, and everything else supports them.',[
- wide('Palette','Data Beam, Infra Green and Offlight lead. The rest support them.',blocks),
- row('Data Beam',`<div class="tile solo" style="background:#E1FF76;color:#132318">${vals(...C.colors[0])}${corner('copy','#E1FF76','Copy Data Beam, #E1FF76').replace('<button','<button data-name="Data Beam"')}</div>`,'Our signature. Use it for key brand moments: the logo, highlights and calls to action.'),
+ wide('Palette','Thirteen colours, in four roles.',blocks),
  row('Values',values,'HEX and RGB for screens, CMYK for print. Keep every value exactly as it is.'),
  row('Works together',bands(C.pairsDo,'circle'),'Each band is a background, with the colours approved to sit on it.'),
  row('Avoid',bands(C.pairsDont,'cross'),'The playbook rules these pairs out.'),
@@ -106,9 +105,9 @@ const P=[
  wide('Icon set','Click an icon to copy it as SVG. To download them all, use Brand assets.',`<div class="icons">${C.icons.map(k=>`<button class="ico" data-icon="${k}">${icons[k]}<span>${k}</span></button>`).join('')}</div>`),
  row('Icon rules',rules(C.iconRules))]],
 ['In use','In use','How the system looks once it leaves this guide: on a company profile, beside a partner’s logo, and at an event.',[
- row('Profiles',pan(img('images/browser.webp',''),'Browser tab',{c:'pic'})+pan(img('images/company.webp',''),'Company profile',{c:'pic'}),'The symbol works alone here because the name sits beside it.'),
+ row('Profiles',pan(img('images/browser.webp',''),'Browser tab',{c:'mock browser'})+pan(img('images/company.webp',''),'Company profile',{c:'mock company'}),'The symbol works alone here because the name sits beside it.'),
  row('Partner lockups',pan(img('images/cobrand.webp','Horizontal and stacked co-branding'),'',{c:'pic'}),C.logoRules[5]),
- row('Co-branded event',pan(img('images/invite.webp',''),'Invitation',{c:'pic'})+pan(img('images/screen.webp',''),'Event graphic',{c:'pic'}),'Every partner logo gets equal weight.')]],
+ row('Co-branded event',pan(img('images/invite.webp',''),'Invitation',{c:'mock invite'})+pan(img('images/screen.webp',''),'Event graphic',{c:'mock screen'}),'Every partner logo gets equal weight.')]],
 ['AI guidelines','AI guidelines','Your AI agent can work on-brand from its first draft. Give it the whole brand in one paste, or just the page it needs.',[
  row('Full brand prompt',`<div class="rowb">${slant('Copy full prompt','copy','data-prompt="ai-guidelines"')}<button class="btn" data-text="save">${slot('down')}Download as Markdown</button></div><pre>${prompts['ai-guidelines'].replace(/</g,'&lt;')}</pre>`,'Paste this at the start of a chat, or save it as project instructions. Attach the asset files when the work needs a logo, icon or shape.'),
  row('Single topics',`<div class="rowb">${['introduction','messaging','logo','color','typography','shapes','illustration','icons'].map(k=>`<button class="btn" data-prompt="${k}">${slot('copy')}${k=='color'?'Colour':title(k)}</button>`).join('')}</div>`,'A shorter prompt keeps the agent focused on one job.'),
