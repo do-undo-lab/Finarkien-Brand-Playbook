@@ -152,7 +152,8 @@ pages={k:head+v+'\n' for k,v in pr.items()};pages['ai-guidelines']=full
 for k,v in pages.items():(A/'prompts'/f'{k}.md').write_text(v)
 (R/'llms.txt').write_text(full)
 sizes={str(p.relative_to(A)):Image.open(p).size for d in('images','illustrations') for p in sorted((A/d).iterdir())}
-(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,frames=frames,bset=bset,dset=dset,deck=deck,bold=bold,line=line,prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
+from thumbs import thumbs
+(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,frames=frames,bset=bset,dset=dset,deck=deck,bold=bold,line=line,thumbs=thumbs(shapes,logos['symbol'],dset,icons,line['investment']),prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
 z=R/'finarkein-brand-assets.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
     for p in sorted(A.rglob('*')):

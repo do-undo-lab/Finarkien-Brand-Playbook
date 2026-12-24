@@ -1,5 +1,5 @@
 {
-const {c:C,logos,shapes,icons,line,banner,art,bset,dset,deck,bold,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const {c:C,logos,shapes,icons,line,banner,art,bset,dset,deck,bold,thumbs,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const hex=Object.fromEntries(C.colors.map(x=>[x[0],'#'+x[1]])),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
@@ -188,41 +188,35 @@ const field=(cv,id,opt={})=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(
  const move=e=>{if(reduce.matches||e.pointerType!='mouse')return;const c=at(e),f=prev||c,n=Math.max(1,Math.ceil(Math.hypot(c[0]-f[0],c[1]-f[1])/(G*3)));for(let k=1;k<=n;k++)touch(f[0]+(c[0]-f[0])*k/n,f[1]+(c[1]-f[1])*k/n);prev=c},out=()=>prev=null,tap=e=>{if(!reduce.matches&&e.pointerType!='mouse')touch(...at(e))};
  host.addEventListener('pointermove',move);host.addEventListener('pointerleave',out);host.addEventListener('pointerdown',tap);
  return()=>{cancelAnimationFrame(raf);seen=false;live.clear();if(w)full(performance.now());ro.disconnect();io.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',out);host.removeEventListener('pointerdown',tap)}};
-/* ---------- cover panels: one per page, used on the introduction and as "More sections" ---------- */
-const cover={
- messaging:`<div class="cv-msg"><canvas data-field="messaging" aria-hidden="true"></canvas><b>We are <span class="br">Decisive</span></b></div>`,
- logo:`<div class="cv-logo">${logos.horizontal}</div>`,
- color:`<div class="cv-col">${['E1FF76','132318','FFFCF5','43737C','558944','68ADEB','ED6A42','F9AD82','4D1D05','DFECEF'].map(c=>`<i style="background:#${c}"></i>`).join('')}</div>`,
- typography:poster,
- shapes:`<div class="cv-shp">${['circle','cross','triangle','squircle'].map(k=>shapes[k]).join('')}</div>`,
- illustration:`<div class="cv-ill"><img src="assets/line-art/institutional-banking.svg" width="880" height="500" loading="lazy" alt=""></div>`,
- icons:`<div class="cv-ico">${['lock','strategy','expand','bank','target','link','idea','telescope'].map(k=>icons[k]).join('')}</div>`,
- 'in-use':`<div class="cv-use">${img('images/invite.webp','')}</div>`,
- 'ai-guidelines':`<div class="cv-ai"><p># Finarkein brand context</p><p>Follow these rules when you write or design for Finarkein.</p><p>## Voice<br>- Anticipatory<br>- Decisive<br>- Evidence-led</p></div>`,
- exports:`<div class="cv-exp">${['SVG','PNG','CSS','JSON','MD','ZIP'].map(k=>`<span>${k}</span>`).join('')}</div>`};
-const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><div class="cvp">${cover[x.id]}</div><span class="pill">${x.n}${slot('chev')}</span></a>`).join('')}</div>`;
+/* ─────────────────────────────────────────────────────────
+ * THUMBNAIL STORYBOARD
+ *
+ * A subtle grid, the section's name, and one line illustration that acts
+ * out what the section is for. source/thumbs.py says which part moves.
+ *
+ *  on first view   parts start in their acted pose and settle (once)
+ *  on hover     0  the lead part moves
+ *          40-120  supporting parts follow
+ *  on leave     0  everything returns together, faster
+ *
+ * All of it is CSS transitions, so it turns around from wherever it is.
+ * ───────────────────────────────────────────────────────── */
+const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><h3>${x.n}</h3>${thumbs[x.id]}</a>`).join('')}</div>`;
 const menu=(on,key)=>{const e=$('#side'),m=$('#menu');if(!narrow.matches)on=false;e.classList.toggle('now',!!key);e.classList.toggle('open',on);e.inert=narrow.matches&&!on;$('#main').inert=on;document.body.classList.toggle('locked',on);m.setAttribute('aria-expanded',on);m.textContent=on?'Close':'Menu'};
 narrow.addEventListener('change',()=>menu(false,true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#side').classList.contains('open')){menu(false,true);$('#menu').focus()}});
 $('#nav').innerHTML='<span class="hl" aria-hidden="true"></span>'+P.map(x=>`<a href="#${x.id}">${x.n}${x.s.length>1?slot('chev'):''}</a><div class="sub" inert><div>${x.s.map(({t})=>`<a href="#${x.id}--${slug(t)}">${t}</a>`).join('')}</div></div>`).join('');
 /* mark the section being read */
 let ticking=false;const spy=()=>{ticking=false;const ss=[...document.querySelectorAll('#main section[id]')],end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let at=ss.filter(x=>x.getBoundingClientRect().top<innerHeight*.35).pop();if(end&&scrollY>0)at=ss.at(-1);document.querySelectorAll('#nav div a').forEach(a=>{const on=!!at&&a.hash=='#'+at.id;a.classList.toggle('here',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')})};
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{spy();ending()})}},{passive:true});
-addEventListener('resize',()=>ending());
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});
 /* ─────────────────────────────────────────────────────────
  * NAVIGATION STORYBOARD
  *
- * From the sidebar (ms after the click)
+ * ms after the click
  *    0   highlight glides, old submenu folds, new one opens
  *    0   page fades out
  *  130   new page: artwork fades in
  *  170   statement and sections rise 14px into place
- *
- * From the end of a page
- *    0   next page's lime panel leaves its place and slides to the top
- *  250   the lime dissolves, revealing the new header beneath it
- *  430   its statement and sections rise in beneath it
- *  620   the panel is the new page's header
  *
  * A new choice at any point replaces the one before it. Keyboard
  * navigation is instant.
@@ -232,29 +226,22 @@ const NAV={
  art:260,       // new artwork fades in
  rise:380,      // text settles
  riseDelay:40,  // text follows the artwork
- lift:14,       // how far text rises, px
- fly:620,       // next panel travels to the top
- flyText:430,   // text follows once the panel has nearly landed
- push:620};     // extra scroll, in px, that opens the next page
-/* the next panel is Data Beam, so its artwork is drawn in greens, and its trail in Infra Green and Offlight */
-const ONBEAM={pale:'#C5E25A',line:'#94B23F',info:'#132318',beam:'#132318',deep:'#FFFCF5'};
-const EASE={out:'cubic-bezier(.23,1,.32,1)',move:'cubic-bezier(.77,0,.175,1)'};
-let cur,swapT=0,quick=false,flight=null;
+ lift:14};      // how far text rises, px
+const EASE={out:'cubic-bezier(.23,1,.32,1)'};
+let cur,swapT=0,quick=false;
 const after=p=>P[(P.indexOf(p)+1)%P.length];
 const setNav=p=>{const n=$('#nav'),i=P.indexOf(p),links=[...n.querySelectorAll(':scope>a')];links.forEach((a,k)=>{k==i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');const d=a.nextElementSibling;d.classList.toggle('open',k==i);d.inert=k!=i});
  $('.hl').style.transform=`translateY(${links.slice(0,i).reduce((y,a)=>y+a.offsetHeight,0)}px)`;document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines'};
 const render=p=>{stop?.();stop=null;const i=P.indexOf(p),nx=after(p),pk=prompts[p.id]?p.id:'ai-guidelines';
- $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<div class="say"><h2>${x.t}</h2>${x.intro?`<p>${x.intro}</p>`:''}</div><div class="body">${x.h}</div>`}</section>`).join('')}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div><div class="nextw"><a class="hero next" href="#${nx.id}" aria-label="Next: ${nx.t}"><canvas aria-hidden="true"></canvas><span class="nt">${nx.t}</span><span class="tab">Next up${slot('chev')}</span><i class="push"></i></a></div></div>`;
+ $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<div class="say"><h2>${x.t}</h2>${x.intro?`<p>${x.intro}</p>`:''}</div><div class="body">${x.h}</div>`}</section>`).join('')}<a class="next" href="#${nx.id}"><span>${i==P.length-1?'Back to the start':'Next section'}</span><b>${nx.n}</b>${slot('chev')}</a><footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div></div>`;
  document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
- const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown}),field($('.next canvas'),nx.id,{ink:ONBEAM})];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f());shown=true;};
-let shown=false;
-const place=smooth=>{const h=location.hash.slice(1),e=h.includes('--')&&document.getElementById(h);if(e)e.scrollIntoView({behavior:smooth?'smooth':'instant'});else scrollTo({top:0,behavior:smooth?'smooth':'instant'});spy();ending()};
+ const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown})];stop=()=>st.forEach(f=>f());shown=true;settle()};
+let shown=false,seen=null,byKeys=false;
+const settle=()=>{seen?.disconnect();const l=[...document.querySelectorAll('.cover')];if(!l.length||reduce.matches||byKeys)return;l.forEach(c=>c.classList.add('act'));seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);e.target.classList.replace('act','set');setTimeout(()=>e.target.classList.remove('set'),900)}}),{threshold:.55});l.forEach(c=>seen.observe(c))};
+const place=smooth=>{const h=location.hash.slice(1),e=h.includes('--')&&document.getElementById(h);if(e)e.scrollIntoView({behavior:smooth?'smooth':'instant'});else scrollTo({top:0,behavior:smooth?'smooth':'instant'});spy()};
 const rise=(delay)=>{const m=reduce.matches?0:NAV.lift;$('.rest').animate([{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:'none'}],{duration:NAV.rise,delay,easing:EASE.out,fill:'backwards'})};
-/* the next panel grows and the finished page dims as the end comes into view */
-const ending=()=>{const w=$('.nextw');if(!w||flight)return;const b=w.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight-b.top)/b.height)),m=reduce.matches;$('.next').style.transform=m||k==1?'':`scale(${.72+.28*k})`;$('.page').style.opacity=k>0?1-.8*k:''};
-const land=()=>{if(!flight)return;const f=flight;flight=null;f.an.forEach(a=>a.cancel());f.el.remove();f.ghost.remove();$('.page .hero')?.classList.remove('landing')};
-/* easter egg: a band of Data Beam, drawn by Glimm (vendor/glimm.js), in two places only. It rises with the next panel when that is
-   clicked, and runs out from the button when a prompt is copied. It loads on first hover and never holds anything up. */
+/* easter egg: a band of Data Beam, drawn by Glimm (vendor/glimm.js), in two places only. It rises when the next section is
+   opened, and runs out from the button when a prompt is copied. It loads on first hover and never holds anything up. */
 const SWEEP={ms:980,fade:240,tight:9,swell:.3,colors:['#F4FFC9','#E1FF76','#C2E835','#E1FF76']};
 const egg={load:null,ctl:null,run:null,
  get(){return egg.load||=new Promise(ok=>{const x=document.createElement('script');x.src='vendor/glimm.js';x.onload=ok;x.onerror=()=>{egg.load=null};document.head.append(x)})},
@@ -262,31 +249,15 @@ const egg={load:null,ctl:null,run:null,
   egg.run?.cancel();const c=egg.ctl.canvas;c.hidden=false;c.style.opacity='';egg.ctl.setProgress(0);egg.ctl.setAlpha(0);const run=egg.run=G.playSweep(egg.ctl,{sweepMs:o.ms||SWEEP.ms,outroMs:SWEEP.fade,easing:'easeInOutCubic',direction:o.direction||'btt',origin:o.origin,swellAmount:SWEEP.swell,bandTight:SWEEP.tight,palette:SWEEP.colors});run.done.then(()=>{if(egg.run==run)egg.stop()})},
  stop(){egg.run?.cancel();egg.run=null;if(egg.ctl)egg.ctl.canvas.hidden=true}};
 document.addEventListener('pointerover',e=>{if(!reduce.matches&&e.target.closest?.('.next,[data-prompt]'))egg.get()});
-/* hand the panel at the end of this page to the next page. The real header makes the same journey underneath, and the lime panel dissolves to reveal it */
-const fly=(p,el)=>{const a=el.getBoundingClientRect(),pg=$('.page'),g=pg.getBoundingClientRect(),ghost=document.createElement('div');stop?.();stop=null;ghost.className='ghost';ghost.style.cssText=`left:${g.left}px;top:${g.top}px;width:${g.width}px`;ghost.append(pg);
- el.style.transform='';el.classList.add('fly');document.body.append(ghost,el);render(p);place();const hero=$('.page .hero'),b=hero.getBoundingClientRect(),nt=el.querySelector('.nt');hero.classList.add('landing');
- el.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
- const path=[{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transform:'none'}],o={duration:NAV.fly,easing:EASE.move,fill:'both'},go=el.animate(path,o);
- flight={el,ghost,an:[go,hero.animate(path,o),...[nt,hero.querySelector('h1')].map((e,i,l)=>e.animate([{transform:getComputedStyle(l[0]).transform},{transform:'none'}],o)),
-  el.animate([{opacity:1},{opacity:0}],{duration:NAV.fly*.55,delay:NAV.fly*.4,easing:'ease',fill:'both'}),
-  ghost.animate([{opacity:pg.style.opacity||1},{opacity:0}],{duration:200,easing:'ease',fill:'both'})]};rise(NAV.flyText);const mine=flight;go.finished.then(()=>{if(flight==mine)land()}).catch(()=>{})};
-const route=()=>{const h=location.hash.slice(1),p=P.find(x=>x.id==h.split('--')[0])||P[0],first=!cur,key=quick,from=ending.el;quick=false;ending.el=null;menu(false,first||key);
+const route=()=>{const h=location.hash.slice(1),p=P.find(x=>x.id==h.split('--')[0])||P[0],first=!cur,key=quick;quick=false;byKeys=key;menu(false,first||key);
  if(p===cur&&!swapT){place(!first&&!key&&!reduce.matches);return}
- land();clearTimeout(swapT);swapT=0;const m=$('#main');m.getAnimations().forEach(a=>{if(a.id=='out')a.commitStyles?.();a.cancel()});cur=p;$('#nav').classList.toggle('now',first||key);setNav(p);
+ clearTimeout(swapT);swapT=0;const m=$('#main');m.getAnimations().forEach(a=>{if(a.id=='out')a.commitStyles?.();a.cancel()});cur=p;$('#nav').classList.toggle('now',first||key);setNav(p);
  const show=()=>{swapT=0;m.style.opacity='';m.getAnimations().forEach(a=>a.cancel());render(p);place();if(!first)m.focus({preventScroll:true})};
  if(first||key){show();return}
- if(from?.isConnected&&!reduce.matches){m.style.opacity='';fly(p,from);m.focus({preventScroll:true});return}
  const o=m.animate([{opacity:getComputedStyle(m).opacity},{opacity:0}],{duration:NAV.out,easing:'ease',fill:'forwards'});o.id='out';
  swapT=setTimeout(()=>{show();$('.page .hero').animate([{opacity:0},{opacity:1}],{duration:NAV.art,easing:'ease',fill:'backwards'});rise(NAV.riseDelay)},NAV.out)};
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;quick=!e.detail;if(a.classList.contains('next')){ending.el=quick?null:a;if(!quick&&!reduce.matches)egg.play()}else egg.stop();
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;quick=!e.detail;if(a.classList.contains('next')){if(!quick&&!reduce.matches)egg.play()}else egg.stop();
  if(a.hash==location.hash){e.preventDefault();route()}},true);
-/* scrolling on past the end opens the next page. It takes a fresh push after the scroll has come to rest, so momentum never does it. */
-{let sum=0,at=0,rest=false,t=0;
- /* armed at the foot of the page, where scrolling down does nothing anyway. It swallows what is left of the push, so the new page starts at its top */
- let q,armed=false;const eat=e=>{if(flight||swapT||e.deltaY>0)e.preventDefault();if(!flight&&!swapT&&e.deltaY<0)disarm();else hold()},disarm=()=>{armed=false;clearTimeout(q);removeEventListener('wheel',eat)},hold=()=>{clearTimeout(q);q=setTimeout(()=>flight||swapT?hold():disarm(),180)},absorb=()=>{if(!armed){armed=true;addEventListener('wheel',eat,{passive:false})}hold()};
- addEventListener('wheel',e=>{const now=performance.now(),gap=now-at;at=now;const n=$('.next');if(!n||flight||swapT||reduce.matches||narrow.matches)return;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
- if(!end||e.deltaY<=0){sum=0;rest=false;n.querySelector('.push').style.transform='';return}if(!rest){if(gap<220)return;rest=true}absorb();sum+=e.deltaY;const bar=n.querySelector('.push');bar.style.transform=`scaleX(${Math.min(1,sum/NAV.push)})`;clearTimeout(t);
- if(sum>=NAV.push){sum=0;rest=false;ending.el=n;location.hash=n.hash}else t=setTimeout(()=>{sum=0;bar.style.transform=''},420)},{passive:true})}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;from=b;byKey=!e.detail;if(d.prompt&&!byKey&&!reduce.matches){const q=b.getBoundingClientRect();egg.play({direction:'origin',origin:[(q.x+q.width/2)/innerWidth,(q.y+q.height/2)/innerHeight],ms:820})}
  if(d.copy)copy(d.copy,d.name);
  else if(d.prompt)copy(prompts[d.prompt],'prompt','Prompt copied');
