@@ -1,5 +1,5 @@
 {
-const {c:C,logos,shapes,icons,line,banner,bset,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const {c:C,logos,shapes,icons,line,banner,bset,dset,deck,bold,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const hex=Object.fromEntries(C.colors.map(x=>[x[0],'#'+x[1]])),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
@@ -25,13 +25,34 @@ const swatches=Object.entries(C.groups).map(([n,t])=>{const l=C.colors.filter(x=
 const values=table(['Colour','HEX','RGB','CMYK'],C.colors.map(([c,h,k])=>[`<span class="dot" style="background:#${h}"></span>${c}`,...forms(h,k).map(([f,v])=>val(v,`${c} ${f}`))])).replace('<table>','<table class="vals">');
 const opts=s=>C.colors.map(x=>`<option${x[0]==s?' selected':''}>${x[0]}</option>`).join('');
 const pairs=(o,mark)=>`<div class="pairs">${Object.entries(o).flatMap(([b,f])=>f.map(x=>`<button data-pair="${b}|${x}" title="${x} on ${b}" aria-label="Check ${x} on ${b}" style="background:${hex[b]};color:${hex[x]}">${shapes[mark]}</button>`)).join('')}</div>`;
-/* live type specimens: editable sample, large letter, full character set */
-const CH=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@!?₹$%#()'],BCH=CH.filter(c=>bset[c]).concat('*');
-const face=(name,cls,use,meta,sample,start,extra='')=>`<div class="face ${cls}"><div class="fhead"><h3>${name}</h3><p>${use}</p><dl>${meta.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>${cls=='banner'?`<div class="fline art-line" role="img" aria-label="${sample}, set in ${name}">${banner}</div>`:`<div class="fline" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Sample text in ${name}. Edit to try your own words.">${sample}</div>`}${extra}${start?`<div class="glyphs" aria-hidden="true"><div class="gbig"><b>${cls=='banner'?bset[start]:start}</b></div><div class="gset">${(cls=='banner'?BCH:CH).map(c=>`<span${c==start?' class="on"':''}>${cls=='banner'?bset[c]:c=='&'?'&amp;':c}</span>`).join('')}${cls=='banner'?'<i></i>'.repeat((72-BCH.length%72)%72):''}</div></div>`:''}</div>`;
-const faces=face('Forma DJR Banner','banner','Titles',[['Weight','Regular'],['Line height','1.1'],['Tracking','+10']],'Systems of Intelligence','G','<p class="fnote">Banner isn’t in the web font kit, so this specimen uses the playbook’s own outlines, which don’t include J, 7 or 8.</p>')
- +face('Forma DJR Deck','deck','Subtitles, and titles on screen',[['Weight','Regular'],['Line height','1.2'],['Tracking','+10']],'Powered by Finarkein','R')
- +face('Forma DJR Text','text','Body copy',[['Weights','Regular, Medium, Bold'],['Line height','1.4'],['Tracking','+10']],'Every institution deserves to see what’s coming.','a',`<div class="weights"><p>Regular<span>Start with consent, read the full picture forward, and answer first.</span></p><p>Medium<span style="font-weight:500">Start with consent, read the full picture forward, and answer first.</span></p></div>`)
- +face('DM Mono','mono','Labels, data, tags and captions',[['Weight','Medium'],['Line height','1.05–1.25'],['Tracking','0']],'HIGHEST INTENT / STEP 4','4');
+/* ---------- typography: everything here shows the rule it describes ---------- */
+const T=C.typeSystem,esc=c=>c=='&'?'&amp;':c;
+const smp={cap:'SOLUTIONS THAT DRIVE IMPACT',h1:`<span role="img" aria-label="Systems of Intelligence">${banner}</span>`,h2:`<span role="img" aria-label="Powered by Finarkein">${deck.sub}</span>`,body:T.body.map(x=>`<span>${x}</span>`).join('')};
+const hierarchy=`<div class="hier">${T.levels.map(([k,use,f,w,lh,tr])=>`<div class="lv ${k}"><div class="smp">${smp[k]}</div><i></i><div class="tag"><b>${use}</b><span>${f}</span><small>${w} · ${lh} · ${tr}</small></div></div>`).join('')}<p class="fnote">${T.note}</p></div>`;
+/* four panels choose a specimen; each specimen follows the playbook's own layout */
+const UP=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ@&!('],LOW=[...'abcdefghijklmnopqrstuvwxyz0123456789'],MO=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+const FACES=[
+ {k:'banner',n:'Forma DJR Banner',use:'H1, titles',aa:bset.G+bset.a,w:[['Regular',400]],d:'For titles. Drawn from the playbook’s outlines, which have no J, 7 or 8.'},
+ {k:'deck',n:'Forma DJR Deck',use:'H2, subtitles',aa:dset.R+dset.g,w:[['Regular',400]],d:'For subtitles. Drawn from the playbook’s outlines, which have no 7 or 8.'},
+ {k:'text',n:'Forma DJR Text',use:'Body copy',aa:'Qy',w:[['Regular',400],['Medium',500],['Bold',0]],d:'For body copy, in three weights.'},
+ {k:'mono',n:'DM Mono',use:'Captions, labels, data',aa:'04',w:[['Medium',500]],d:'For labels, data, tags and captions.'}];
+const glyphs=(l,n,k)=>`<div class="gl" style="--c:${n}">${l.map(c=>`<span>${k=='banner'?bset[c]||'':k=='deck'?dset[c]||'':esc(c)}</span>`).join('')}</div>`;
+const spec=(f,i)=>`<div class="spm ${f.k}" id="sp-${f.k}" role="tabpanel" aria-labelledby="tb-${f.k}"${i?' hidden':''}><div class="nm"><h3>${deck[f.k]?`<span role="img" aria-label="${f.n}">${deck.forma}${deck[f.k]}</span>`:f.k=='mono'?f.n:f.n.replace(/ (\w+)$/,'<br>$1')}</h3><p class="wt">${f.w.map(([a,b])=>b?`<span style="font-weight:${b}">${a}</span>`:`<span role="img" aria-label="${a}">${bold}</span>`).join('')}</p><p class="ds">${f.d}</p></div>${f.k=='mono'?glyphs(MO,12,f.k):glyphs(UP,6,f.k)+glyphs(LOW,12,f.k)}</div>`;
+const faces=`<div class="tabs" role="tablist" aria-label="Typefaces">${FACES.map((f,i)=>`<button class="tb ${f.k}" id="tb-${f.k}" role="tab" aria-selected="${!i}" aria-controls="sp-${f.k}" tabindex="${i?-1:0}" data-face="${f.k}"><span class="aa" aria-hidden="true">${f.aa}</span><span class="tn">${f.n}<small>${f.use}</small></span></button>`).join('')}</div>${FACES.map(spec).join('')}`;
+/* spacing diagrams: rules sit exactly one line height apart */
+const span=G2=>`<svg class="ar" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h200" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>`;
+const trk=(cls,w,v)=>`<div class="trk ${cls}">${v=='0'?'':`<div><small>0</small><span style="letter-spacing:0">${w}</span></div>`}<div class="on"><small>${v}</small><span>${w}</span></div>${span()}</div>`;
+const lead2=(cls,l)=>`<div class="ldg ${cls}">${l.map(([v,t,z])=>`<div><small>${v}×</small><p style="font-size:${z};line-height:${v};--lh:${v}">${t}</p></div>`).join('')}</div>`;
+const spacing=cells(2,[
+ ['Forma DJR letterspacing','+10',trk('fm','Intelligence','+10'),T.tracking[0]],
+ ['Forma DJR line height','1.1–1.4',lead2('fm',[['1.1','Systems of<br>Intelligence','clamp(24px,2.5vw,34px)'],['1.4','Finance runs on decisions, and the best ones are made before the consequence arrives.','16px']]),T.leading[0]],
+ ['DM Mono letterspacing','0',trk('mn','INTENT 04','0'),T.tracking[1]],
+ ['DM Mono line height','1.05–1.25',lead2('mn',[['1.05','HIGHEST<br>INTENT','clamp(22px,2.4vw,34px)'],['1.25','STEP 4<br>JOURNEY 1<br>CONSENT GIVEN','14px']]),T.leading[1]]
+].map(([a,v,d,t])=>`<div class="dgm"><div class="dh"><h3>${a}</h3><b>${v}</b></div><div class="dv">${d}</div><p>${t}</p></div>`).join(''));
+const ALT=[['G','G with beard'],['R','R with curved leg'],['j','J with tail'],['I','I with serif'],['Q','Q with tail'],['a','a with tail'],['y','y with tail']];
+const alternates=`<div class="cells alts" style="--n:4">${ALT.map(([c,n])=>`<div><div class="pr" aria-hidden="true"><s>${c}</s><b>${c}</b></div><p>${n}</p></div>`).join('')}<button class="altc" data-copy='font-feature-settings: ${C.fontFeatures.replace(/"/g,'&quot;')};' data-name="font features"><span>Turn on all seven in CSS</span><code>${C.fontFeatures.replace(/"/g,'')}</code><em>${slot('copy')}Copy CSS</em></button></div><div class="lead off"><h3 class="lab">Leave off</h3><ul>${C.alternatesOff.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+const monoUse=cells(2,`<div class="use"><div class="uv"><span class="chip">HIGHEST INTENT</span><b>₹2,45,500</b><small>STEP 4 / JOURNEY 1</small></div><p><i class="mk y">${g.tick}</i>${T.mono[0]}</p></div><div class="use no"><div class="uv"><strong>Systems of Intelligence</strong><span>Most businesses don’t want to misuse data. They just lack the right frameworks.</span></div><p><i class="mk n">${shapes.cross}</i>${T.mono[1]}</p></div>`);
+const typeCss=`h1 { font: 400 1em/1.1 "Forma DJR Banner"; letter-spacing: .01em }\nh2 { font: 400 1em/1.2 "Forma DJR Deck"; letter-spacing: .01em }\np { font: 400 1em/1.4 "Forma DJR Text"; letter-spacing: .01em }\n.caption { font: 500 1em/1.25 "DM Mono"; letter-spacing: 0; text-transform: uppercase }`;
 const title=k=>k[0].toUpperCase()+k.slice(1).replace(/-/g,' ');
 /* ---------- pages ---------- */
 const P=[
@@ -57,10 +78,12 @@ const P=[
  row('Usage rules',rules(C.colorRules)),
  row('CSS tokens',`<div class="rowb"><button class="btn" data-text="css">${slot('copy')}Copy CSS</button><button class="btn" data-text="json">${slot('copy')}Copy JSON</button></div><pre>${css}</pre>`)]],
 ['Typography','Typography','Forma DJR carries the voice. DM Mono labels the data.',[
- row('Hierarchy',table(['Typeface','Use','Weights','Line height','Tracking'],C.type)),
- wide('Typefaces','Three cuts of Forma DJR, and one monospace. Click a sample line to type your own words.',faces),
- row('Rules',rules(C.typeRules)),
- row('Alternates',`<p>Forma DJR has alternate letterforms. Finarkein uses some and leaves the rest off.</p>${cols([['Turn on',C.alternatesOn.join('<br>')],['Leave off',C.alternatesOff.join('<br>')]])}<div class="rowb"><button class="btn" data-copy='font-feature-settings: ${C.fontFeatures.replace(/"/g,'&quot;')};' data-name="font features">${slot('copy')}Copy CSS for alternates</button></div>`)]],
+ wide('Hierarchy',T.intro,hierarchy),
+ wide('Typefaces','Three cuts of Forma DJR, and one monospace. Choose one to see it in full.',faces),
+ wide('Spacing','Letterspacing and line height, for both families.',spacing),
+ wide('Alternates','Forma DJR has alternate letterforms. Finarkein uses these seven. The standard letter is on the left, and ours is on the right.',alternates),
+ wide('Using DM Mono','It draws attention to small facts, so keep it small.',monoUse),
+ row('Fonts and code',`<p class="mid">Forma DJR is licensed through Adobe Fonts. Don’t share the font files; each user needs their own licence. DM Mono is free on Google Fonts.</p><div class="rowb"><button class="btn" data-text="type">${slot('copy')}Copy type styles</button></div><pre>${typeCss}</pre>`)]],
 ['Shapes','Shapes and layers','Four forms drawn from the mark, and three layers that move from what is seen to what it means.',[
  wide('Four shapes','Each shape has one job.',cells(4,C.shapes.map(([k,n,m])=>`<div class="asset"><div class="stage tall">${shapes[k]}</div><p>${n}<small>${m}</small></p><div class="acts">${act('cshape',k,'copy','SVG',`Copy ${n} as SVG`)}${act('dshape',k,'down','SVG',`Download ${n} as SVG`)}</div></div>`).join(''))),
  row('Shape rules',rules(C.shapeRules)),
@@ -157,18 +180,19 @@ const route=()=>{const h=location.hash.slice(1),sec=h.includes('--')?h:null,p=P.
  menu(false,first);
  if(p!==cur){cur=p;stop?.();stop=null;const i=P.indexOf(p),nx=P[i+1]||P[0],pk=prompts[p.id]?p.id:'ai-guidelines';
  $('#main').innerHTML=`<div class="col"><div class="hero"><div class="ttl"><h1>${p.t}</h1><p>${p.d}</p></div><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button><canvas aria-hidden="true"></canvas></div>${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}<a class="next" href="#${nx.id}"><span>${nx.t}</span>${slot('chev')}</a></div>`;
- document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json])').forEach(x=>x.dataset.ok='Copied');
+ document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
  [...$('#nav').children].forEach((e,n)=>{if(n%2)e.hidden=(n-1)/2!=i;else n/2==i?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines';stop=field($('canvas'),p.id);iconMode='copy';check();if(!first)$('#main').focus({preventScroll:true})}
  if(sec)document.getElementById(sec)?.scrollIntoView();else scrollTo(0,0);spy()};
-/* hover or tap a character to see it large */
-const glyph=e=>{const s=e.target.closest?.('.gset span');if(!s||s.classList.contains('on'))return;const f=s.closest('.glyphs');f.querySelector('.on')?.classList.remove('on');s.classList.add('on');f.querySelector('b').innerHTML=s.innerHTML};
-document.addEventListener('pointerover',glyph);document.addEventListener('click',glyph);
+/* typeface tabs: click, or arrow keys once focused */
+const pick=(b,focus)=>{document.querySelectorAll('.tb').forEach(x=>{const on=x==b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#sp-'+x.dataset.face).hidden=!on});if(focus)b.focus()};
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tb');if(!t)return;const l=[...document.querySelectorAll('.tb')],i=l.indexOf(t),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];if(n==null)return;e.preventDefault();pick(l[(n+l.length)%l.length],true)});
 document.addEventListener('change',e=>{if(e.target.matches('select'))check()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;from=b;byKey=!e.detail;
- if(d.copy)copy(d.copy,d.name);
+ if(d.face)pick(b);
+ else if(d.copy)copy(d.copy,d.name);
  else if(d.prompt)copy(prompts[d.prompt],d.prompt=='ai-guidelines'?'the full brand prompt':`${d.prompt=='color'?'colour':d.prompt} as a prompt`);
- else if(d.text=='css')copy(css,'CSS tokens');else if(d.text=='json')copy(json,'JSON tokens');else if(d.text=='save')save(prompts['ai-guidelines'],'finarkein-brand.md');
+ else if(d.text=='css')copy(css,'CSS tokens');else if(d.text=='type')copy(typeCss,'type styles');else if(d.text=='json')copy(json,'JSON tokens');else if(d.text=='save')save(prompts['ai-guidelines'],'finarkein-brand.md');
  else if(d.csvg)copy(logo(d.csvg)[0],'logo SVG');
  else if(d.dsvg){const [s,n]=logo(d.dsvg);save(new Blob([s],{type:'image/svg+xml'}),n+'.svg')}
  else if(d.dpng){const [s,n]=logo(d.dpng);save(await png(s),n+'.png')}

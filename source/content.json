@@ -604,5 +604,63 @@
    "Use one Data Beam accent, on the detail that carries the meaning."
   ]
  },
- "fontFeatures": "\"ss01\", \"ss02\", \"ss04\", \"ss06\", \"ss07\", \"ss08\", \"ss10\""
+ "fontFeatures": "\"ss01\", \"ss02\", \"ss04\", \"ss06\", \"ss07\", \"ss08\", \"ss10\"",
+ "typeSystem": {
+  "intro": "Finarkein’s typesetting system is designed to maintain clarity, consistency and readability across all brand communications.",
+  "levels": [
+   [
+    "cap",
+    "Captions",
+    "DM Mono",
+    "Medium",
+    "1.05–1.25",
+    "0",
+    26
+   ],
+   [
+    "h1",
+    "H1, title",
+    "Forma DJR Banner",
+    "Regular",
+    "1.1",
+    "+10",
+    98
+   ],
+   [
+    "h2",
+    "H2, subtitle",
+    "Forma DJR Deck",
+    "Regular",
+    "1.2",
+    "+10",
+    64
+   ],
+   [
+    "body",
+    "Body",
+    "Forma DJR Text",
+    "Regular",
+    "1.4",
+    "+10",
+    35
+   ]
+  ],
+  "body": [
+   "Most businesses don’t want to misuse data – they just lack the right frameworks to help them close the gap between what technology can do and what it should do.",
+   "This is why we want to accelerate a future where businesses can innovate with data as a key asset without compromising user trust – turning good intentions into action."
+  ],
+  "note": "Forma DJR Deck and Text sizes can vary across media to suit the layout and content. These proportions are the playbook’s.",
+  "tracking": [
+   "We use +10 tracking to enhance clarity, especially at smaller sizes or in digital environments. It opens the forms slightly without disrupting the font’s design.",
+   "We use 0 tracking to enhance clarity, especially at smaller sizes or in digital environments."
+  ],
+  "leading": [
+   "From 1.1 to 1.4, based on type size and use. Tighter for headlines, for impact. Looser for body text, for readability.",
+   "From 1.05 to 1.25, based on type size and use."
+  ],
+  "mono": [
+   "Use DM Mono for labels, data statistics, tags, captions and other elements that need visual emphasis.",
+   "Never use DM Mono for headlines or body paragraphs."
+  ]
+ }
 }
