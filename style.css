@@ -1,5 +1,5 @@
 /* Layout follows a docs-style brand guide; colour, type and detail follow finarkein.com */
-:root{--icon-side:2px;--arrow-nudge:2px;--beam:#E1FF76;--infra:#132318;--off:#FFFCF5;--bg:#FFFCF5;--panel:#F6F2EA;--ink:#132318;--soft:#66655D;--line:#E4E1DA;--tint:#1323180a;--node:#759534;--art-a:#D3F25F;--art-b:#759534;--art-c:#B9B3A3;--pale:#DDD8CB;
+:root{--icon-side:2px;--arrow-nudge:2px;--beam:#E1FF76;--infra:#132318;--off:#FFFCF5;--bg:#FFFCF5;--panel:#F6F2EA;--ink:#132318;--soft:#66655D;--line:#E4E1DA;--tint:#1323180a;--node:#759534;--art-c:#B9B3A3;
 --deck:"Forma DJR Deck","forma-djr-deck","Inter Tight",Arial,sans-serif;--text:"Forma DJR Text","forma-djr-text","Inter Tight",Arial,sans-serif;--mono:"dm-mono","DM Mono",ui-monospace,monospace;
 --pad:clamp(16px,3vw,40px);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
 /* font shorthands reset feature settings, so headings set them again */
@@ -32,10 +32,11 @@ a{color:inherit}svg{display:block}p{margin:0}
 /* page: full-width artwork, one large statement, then ruled sections */
 main{margin-left:232px;outline:0;padding-inline:32px}
 .col{max-width:1160px;margin:0 auto}
-.hero{position:relative;height:min(620px,76svh);border-bottom:1px solid var(--ink);overflow:hidden;background:radial-gradient(circle,var(--panel) 1.4px,transparent 1.8px) 0 0/9px 9px}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%}.hero.wait{visibility:hidden}
-h1{display:block;position:relative;font:400 clamp(40px,5vw,68px)/1.06 var(--deck);letter-spacing:0;margin:0;padding:40px 0 0;max-width:11ch;pointer-events:none;text-wrap:balance}
-.tab{position:absolute;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 calc(16px - var(--icon-side));border:solid var(--line);border-width:0 0 1px 1px;background:var(--bg);font:500 13px var(--mono);letter-spacing:0;text-transform:uppercase}
+/* headers and thumbnails share one light grid. app.js sets --g so that every shape sits on it */
+.hero,.cover{position:relative;overflow:hidden;color:var(--ink);--l:#1323180d;background:linear-gradient(var(--l) 1px,transparent 1px) 0 -1px/var(--g,44px) var(--g,44px),linear-gradient(90deg,var(--l) 1px,transparent 1px) -1px 0/var(--g,44px) var(--g,44px),var(--panel)}
+.hero{height:min(540px,66svh)}.hero canvas,.cover canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{display:block;position:relative;font:400 clamp(40px,5vw,68px)/1.06 var(--deck);letter-spacing:0;margin:0;padding:32px 0 0 32px;max-width:12ch;pointer-events:none;text-wrap:balance}
+.tab{position:absolute;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 calc(16px - var(--icon-side));color:var(--ink);background:var(--bg);font:500 13px var(--mono);letter-spacing:0;text-transform:uppercase}
 .lede{padding:24px 0 0;font:400 clamp(21px,2.15vw,29px)/1.32 var(--text);max-width:41em;text-wrap:pretty}
 section{margin-top:104px;border-top:1px solid var(--ink);padding-top:24px}
 .row,.wide header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:12px 32px;align-items:start}.wide header{align-items:first baseline}
@@ -51,12 +52,8 @@ figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding-t
 /* cover panels */
 .toc{margin-top:72px}.covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 /* thumbnails: one system for every section */
-.cover{position:relative;display:block;aspect-ratio:1.5;overflow:hidden;color:var(--off);text-decoration:none;background:linear-gradient(#FFFCF50f 1px,transparent 1px) 0 -1px/100% 12.5%,linear-gradient(90deg,#FFFCF50f 1px,transparent 1px) -1px 0/calc(100%/12) 100%,var(--infra)}
-.cover h3{position:absolute;left:28px;top:24px;font-size:clamp(20px,2.3vw,32px);line-height:1.1;letter-spacing:0;transition:color .14s ease}
-.cover svg{position:absolute;right:28px;bottom:28px;width:52%;height:66%;overflow:visible}.cover:active{opacity:.92}
-/* the parts that act. Leaving is quicker than arriving, and settling on first view is the slowest */
-.p{transition:transform .26s var(--ease-out)}.s{transform-box:fill-box;transform-origin:50% 100%}.w{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .2s ease,opacity 0s .2s}
-.act .p{transform:var(--t)}.set .p{transition:transform .7s var(--ease-out) var(--d)}.act .w{stroke-dashoffset:0;opacity:1}
+.cover{display:block;aspect-ratio:1.5;text-decoration:none}.cover:active{opacity:.92}
+.cover h3{position:absolute;left:28px;top:24px;font-size:clamp(20px,2.3vw,32px);line-height:1.1;letter-spacing:0}
 .cv-type{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);background:#132318;color:#E1FF76}.cv-type span{display:grid;place-items:center;border:solid #2F4035;border-width:0 1px 1px 0}.cv-type svg{height:clamp(32px,6.6vw,96px);width:auto;max-width:88%}.cv-type .x2{grid-column:span 2}.cv-type .mn{white-space:nowrap;font:500 clamp(16px,3.6vw,50px)/1 var(--mono);color:#FFFCF5}.cv-type .x2:first-child{grid-column:span 2;color:#FFFCF5}
 
 footer{margin:0}.fl{display:flex;flex-wrap:wrap;gap:8px 32px;padding:20px 0;border-top:1px solid var(--ink);font-size:15px;color:var(--soft)}.fl p:last-child{margin-left:auto}.fl a{text-underline-offset:3px}
@@ -151,7 +148,7 @@ html{scroll-padding-top:56px}body.locked{overflow:hidden}
 main{margin:0;padding-inline:20px}section{margin-top:76px}.row{grid-template-columns:minmax(0,1fr);gap:20px}.wide header{grid-template-columns:minmax(0,1fr);gap:16px}.say p{max-width:60ch}
 }
 @media(max-width:600px){
-main{padding-inline:16px}.hero{height:min(500px,70svh);margin-inline:-16px}h1{padding:72px 16px 0}.next{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:76px;padding:20px 0}.cover{aspect-ratio:1;background-size:100% 12.5%,12.5% 100%,auto}.cover h3{left:14px;top:14px}.cover svg{right:12px;bottom:12px;width:74%;height:60%}.covers{gap:12px}.toc{margin-top:48px}.fl p:last-child{margin-left:0}
+main{padding-inline:16px}.hero{height:min(440px,62svh);margin-inline:-16px}h1{max-width:none;padding:64px 16px 0}.next{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:76px;padding:20px 0}.cover{aspect-ratio:1}.cover h3{left:14px;top:14px}.covers{gap:12px}.toc{margin-top:48px}.fl p:last-child{margin-left:0}
 .grid{--n:1!important}.grid[style*="4"]{--n:2!important}.icons{grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0}.ico svg{width:56px}
 .mis{display:none}.mlist{position:static;width:auto;height:auto;clip-path:none}.pic{padding:20px}.invite>img{width:100%}.blocks{aspect-ratio:1}
 .tiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:16px 12px;min-height:184px}.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}.tile dl+dl{margin-left:16px}.bands>div{grid-template-columns:minmax(0,1fr);padding:16px}.bands ul{gap:8px 16px}.hexb{margin-left:0}
@@ -162,7 +159,7 @@ main{padding-inline:16px}.hero{height:min(500px,70svh);margin-inline:-16px}h1{pa
 @media(hover:hover) and (pointer:fine){
 .ci:hover .g{opacity:1}.files button:hover{color:var(--ink)}
 #nav>a:not([aria-current]):hover,.tab:hover:not(.ok){background-color:var(--panel)}.ico:hover:not(.ok){background-color:var(--line)}
-.next:hover .g{transform:translateX(6px)}.cover:hover h3{color:var(--beam)}.cover:hover .p{transform:var(--t);transition:transform .42s var(--ease-out) var(--d)}.cover:hover .w{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s var(--ease-out) .16s,opacity 0s .16s}
+.next:hover .g{transform:translateX(6px)}
 #nav div a:hover{background:none;color:var(--ink)}.btn:hover:not(.ok){background-color:var(--line)}
 .slant:hover>*{background:#24402C}
 }
@@ -170,5 +167,5 @@ main{padding-inline:16px}.hero{height:min(500px,70svh);margin-inline:-16px}h1{pa
 @media(prefers-reduced-motion:reduce){
 #nav{--move:0s}
 #side{transform:none;transition:opacity .16s ease,visibility 0s .16s}#toast,#toast.on{transform:translate(-50%,0);transition:opacity .16s ease}
-.btn:active,.slant:active,.hexb:active,#menu:active,.ico:active svg,.g svg+svg,.next:hover .g,.act .p,.cover:hover .p{transform:none}
+.btn:active,.slant:active,.hexb:active,#menu:active,.ico:active svg,.g svg+svg,.next:hover .g{transform:none}
 }
