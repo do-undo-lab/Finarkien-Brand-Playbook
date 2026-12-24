@@ -1,5 +1,5 @@
 {
-const {c:C,logos,shapes,icons,line,banner,art,bset,dset,deck,bold,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const {c:C,logos,shapes,icons,line,banner,art,frames,bset,dset,deck,bold,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const hex=Object.fromEntries(C.colors.map(x=>[x[0],'#'+x[1]])),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
@@ -14,17 +14,22 @@ const slant=(text,icon,attrs,tag='button')=>`<${tag} class="slant" ${attrs}><spa
 const cols=l=>`<div class="cols">${l.map(([t,b])=>`<div><h3>${t}</h3><p>${b}</p></div>`).join('')}</div>`;
 const rules=l=>`<ul class="rules">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const img=(f,a)=>`<img src="assets/${f}" width="${sizes[f][0]}" height="${sizes[f][1]}" loading="lazy" decoding="async" alt="${a}">`;
-const fig=(f,a)=>`<figure>${img(f.includes('/')?f:`images/${f}.webp`,a)}<figcaption>${a}</figcaption></figure>`;
+const fig=(f,a,cap=1)=>`<figure>${img(f.includes('/')?f:`images/${f}.webp`,a)}${cap?`<figcaption>${a}</figcaption>`:''}</figure>`;
 const cells=(n,h)=>`<div class="cells" style="--n:${n}">${h}</div>`;
 const table=(h,r)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* a row puts its heading on the left; a wide section runs its content edge to edge */
 const row=(t,h)=>({t,h}),wide=(t,intro,h)=>({t,intro,h,w:1});
 const logoSet=(k,name)=>cells(2,[['#E1FF76','#132318','infra-green','On Data Beam'],['#132318','#E1FF76','data-beam','On Infra Green']].map(([bg,fg,tone,cap])=>`<div class="asset"><div class="stage" style="background:${bg};color:${fg}">${logos[k]}</div><p>${cap}</p><div class="acts">${act('csvg',`${k}|${tone}`,'copy','SVG',`Copy ${name}, ${cap}, as SVG`)}${act('cpng',`${k}|${tone}`,'copy','PNG',`Copy ${name}, ${cap}, as PNG`)}${act('dsvg',`${k}|${tone}`,'down','SVG',`Download ${name}, ${cap}, as SVG`)}${act('dpng',`${k}|${tone}`,'down','PNG',`Download ${name}, ${cap}, as PNG`)}</div></div>`).join(''));
 const cmyk=k=>k.split(' ').join(', '),forms=(h,k)=>[['HEX','#'+h],['RGB',`rgb(${rgb('#'+h).join(', ')})`],['CMYK',cmyk(k)]];
-const swatches=Object.entries(C.groups).map(([n,t])=>{const l=C.colors.filter(x=>x[3]==n);return `<div class="lead"><h3 class="lab">${n}</h3><p>${t}</p></div>${cells(l.length,l.map(([c,h,k])=>`<div class="asset"><div class="sw" style="background:#${h}"></div><p>${c}<small>#${h}</small></p><div class="acts">${forms(h,k).map(([f,v])=>val(v,`${c} ${f}`,f)).join('')}</div></div>`).join(''))}`}).join('');
-const values=table(['Colour','HEX','RGB','CMYK'],C.colors.map(([c,h,k])=>[`<span class="dot" style="background:#${h}"></span>${c}`,...forms(h,k).map(([f,v])=>val(v,`${c} ${f}`))])).replace('<table>','<table class="vals">');
+/* ---------- colour ---------- */
+const byGroup=g=>C.colors.filter(x=>x[3]==g),onto=h=>ratio('#'+h,'#132318')>=4.5?'#132318':'#FFFCF5';
+const ROLE={Primary:'squircle',Secondary:'triangle',Tertiary:'circle',Negative:'cross'};
+const roles=`<div class="roles">${Object.entries(C.groups).map(([g,t],i)=>`<div class="role r-${ROLE[g]}">${frames[i]}<h3>${g}</h3><p>${t}</p><div class="sws">${byGroup(g).map(([c,h])=>`<button data-copy="#${h}" data-name="${c}" title="${c}" aria-label="Copy ${c}, #${h}" style="color:#${h}">${shapes[ROLE[g]]}</button>`).join('')}</div></div>`).join('')}</div>`;
+/* one mosaic: size follows importance, and every value is printed on its own colour */
+const SPAN={'Data Beam':6,'Infra Green':3,'Offlight':3},mosaic=`<div class="mosaic">${Object.keys(C.groups).flatMap(g=>{const l=byGroup(g);return l.map(([c,h,k])=>`<div class="tile t-${g.toLowerCase()}" style="--w:${SPAN[c]||12/l.length};background:#${h};color:${onto(h)}"><h3>${c}</h3><div>${forms(h,k).map(([f,v])=>`<button data-copy="${v}" data-name="${c} ${f}" aria-label="Copy ${c} ${f}, ${v}"><span>${f}</span>${v.replace(/rgb\(|\)/g,'')}${slot('copy')}</button>`).join('')}</div></div>`)}).join('')}</div>`;
 const opts=s=>C.colors.map(x=>`<option${x[0]==s?' selected':''}>${x[0]}</option>`).join('');
-const pairs=(o,mark)=>`<div class="pairs">${Object.entries(o).flatMap(([b,f])=>f.map(x=>`<button data-pair="${b}|${x}" title="${x} on ${b}" aria-label="Check ${x} on ${b}" style="background:${hex[b]};color:${hex[x]}">${shapes[mark]}</button>`)).join('')}</div>`;
+const chip=(b,x,mark)=>`<button data-pair="${b}|${x}" title="${x} on ${b}" aria-label="Preview ${x} on ${b}" style="background:${hex[b]};color:${hex[x]}">${shapes[mark]}</button>`;
+const pairs=`<div class="pairs"><div class="ph"><span>Background</span><span>Works with</span><span>Avoid</span></div>${Object.entries(C.pairsDo).map(([b,l])=>`<div><b><i class="dot" style="background:${hex[b]}"></i>${b}</b><span>${l.map(x=>chip(b,x,'circle')).join('')}</span><span>${(C.pairsDont[b]||[]).map(x=>chip(b,x,'cross')).join('')||'<small>None listed</small>'}</span></div>`).join('')}</div>`;
 /* ---------- typography: everything here shows the rule it describes ---------- */
 const T=C.typeSystem,esc=c=>c=='&'?'&amp;':c;
 const smp={cap:'SOLUTIONS THAT DRIVE IMPACT',h1:`<span role="img" aria-label="Systems of Intelligence">${banner}</span>`,h2:`<span role="img" aria-label="Powered by Finarkein">${deck.sub}</span>`,body:T.body.map(x=>`<span>${x}</span>`).join('')};
@@ -70,11 +75,11 @@ const P=[
  ...C.logoUse.map(([k,n,d])=>wide(n,{horizontal:'The default. Use it wherever the full name fits.',vertical:'For square and narrow spaces.',symbol:'Only when space is too tight for the name.',wordmark:'The name without the symbol.'}[k],logoSet(k,n.toLowerCase()+' logo'))),
  row('Clear space',`${rules(C.logoRules.slice(2,5))}${fig('clearspace','X is the height of the logotype. Keep X/2 clear on every side.')}`),
  row('Minimum size',table(['Version','Screen','Print'],C.minSizes)),
- wide('Misuse','Keep the logo as supplied. Don’t:',`<div class="lead">${rules(C.logoDont)}</div>${cells(1,fig('misuse1','Orientation, colour, distortion, scale, effects, wordmark, cropping and busy images')+fig('misuse2','Modified symbols, old versions, light backgrounds, crowding, hybrids, transparency and recolouring'))}`)]],
-['Colour','Colour','Colour is our visual mood. It brings personality, energy and consistency to every touchpoint. Data Beam and Infra Green lead, and everything else supports them. Click any value to copy it.',[
- wide('Palette','Four groups, each with its own role.',swatches),
- wide('Colour values','HEX and RGB for screens, CMYK for print.',values),
- wide('Pair checker','See the playbook’s ruling on any two colours, and how readable they are together.',`<div class="check"><form><label>Background<select id="bgc">${opts('Infra Green')}</select></label><label>Foreground<select id="fgc">${opts('Data Beam')}</select></label><p id="vd" role="status"></p></form><div id="pv"><b>One question ahead</b><span>Start with consent, read the full picture forward, and answer first.</span></div></div><div class="lead"><h3 class="lab">Approved pairs</h3><p>Select one to check it. Approved doesn’t always mean readable as text.</p>${pairs(C.pairsDo,'circle')}<h3 class="lab">Pairs to avoid</h3>${pairs(C.pairsDont,'cross')}</div>`),
+ wide('Misuse','Keep the logo as supplied. Don’t:',`<div class="lead">${rules(C.logoDont)}</div>${cells(1,fig('misuse1','Orientation, colour, distortion, scale, effects, wordmark, cropping and busy images',0)+fig('misuse2','Modified symbols, old versions, light backgrounds, crowding, hybrids, transparency and recolouring',0))}`)]],
+['Colour','Colour','Colour is our visual mood. It brings personality, energy and consistency to every touchpoint. Data Beam and Infra Green lead, and everything else supports them.',[
+ wide('Roles','Each group has a job, and a shape to go with it. Click a shape to copy its HEX.',roles),
+ wide('Palette','HEX and RGB for screens, CMYK for print. Click any value to copy it.',mosaic),
+ wide('Pairs','Choose any two colours, or pick a pair from the chart, to see the playbook’s ruling and how readable they are.',`<div class="check"><div id="pv"><b>One question ahead</b><span>Start with consent, read the full picture forward, and answer first.</span></div><form><label>Background<select id="bgc">${opts('Infra Green')}</select></label><label>Foreground<select id="fgc">${opts('Data Beam')}</select></label><p id="vd" role="status"></p></form></div>${pairs}`),
  row('Usage rules',rules(C.colorRules)),
  row('CSS tokens',`<div class="rowb"><button class="btn" data-text="css">${slot('copy')}Copy CSS</button><button class="btn" data-text="json">${slot('copy')}Copy JSON</button></div><pre>${css}</pre>`)]],
 ['Typography','Typography','Type is our brand’s voice: expressive, clear and recognisable. Forma DJR carries the words, and DM Mono labels the data.',[
@@ -108,7 +113,7 @@ const P=[
  row('Single topics',`<p>A shorter prompt keeps the agent focused on one job.</p><div class="rowb">${['introduction','messaging','logo','color','typography','shapes','illustration','icons'].map(k=>`<button class="btn" data-prompt="${k}">${slot('copy')}${k=='color'?'Colour':title(k)}</button>`).join('')}</div>`),
  row('Playbook questions',`<p>Points in the 2026 playbook that need a decision from the brand team, and what this guide does until then.</p><dl class="qs">${C.questions.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl>`)]],
 ['Exports','Exports','Everything in one place: logos, icons, shapes, illustrations, colour tokens and prompts.',[
- row('All assets',`<p class="mid">Logos, icons, shapes, illustrations, colour tokens and prompts in one file.</p><div class="rowb">${slant('Download ZIP','down','href="finarkein-brand-assets.zip" download','a')}<a class="btn" href="llms.txt" target="_blank">${slot('out')}Open text version</a></div>`),
+ row('All assets',`<p class="mid">One ZIP with every file listed below.</p><div class="rowb">${slant('Download ZIP','down','href="finarkein-brand-assets.zip" download','a')}<a class="btn" href="llms.txt" target="_blank">${slot('out')}Open text version</a></div>`),
  row('What’s inside',`${table(['Folder or file','Contents'],[['assets/logos','Four versions in two colours, as SVG and PNG'],['assets/shapes','Circle, cross, triangle and squircle, as SVG'],['assets/icons','24 icons, as SVG'],['assets/line-art','Six line illustrations, as SVG'],['assets/illustrations','Sample shape illustrations in both colour sets'],['assets/prompts','A Markdown prompt for each topic'],['assets/tokens.css, tokens.json','Colours and font names for code'],['llms.txt','The whole guide as plain text']])}<p>Forma DJR isn’t included because it is licensed through Adobe Fonts.</p>`)]]
 ].map(([n,t,d,s])=>({n,t,d,s,id:n=='Colour'?'color':slug(n)}));
 
@@ -119,9 +124,9 @@ const hideToast=()=>$('#toast').classList.remove('on');
 const toast=(t,key)=>{const e=$('#toast');e.classList.toggle('now',!!key);e.textContent=t;e.classList.add('on');say(t);clearTimeout(toastT);toastT=setTimeout(hideToast,2600)};
 document.addEventListener('visibilitychange',()=>{if(!$('#toast').classList.contains('on'))return;clearTimeout(toastT);if(!document.hidden)toastT=setTimeout(hideToast,1600)});
 /* keyboard clicks (detail 0) get the same confirmation without motion */
-const timers=new WeakMap,confirm=(el,n,key)=>{toast(`Copied ${n}`,key);if(!el?.isConnected)return;el.classList.toggle('now',key);el.classList.add('ok');clearTimeout(timers.get(el));timers.set(el,setTimeout(()=>el.classList.remove('ok'),1300))};
+const timers=new WeakMap,confirm=(el,n,key,msg)=>{toast(msg||`Copied ${n}`,key);if(!el?.isConnected)return;el.classList.toggle('now',key);el.classList.add('ok');clearTimeout(timers.get(el));timers.set(el,setTimeout(()=>el.classList.remove('ok'),1300))};
 let from=null,byKey=false;
-const copy=async(t,n)=>{const el=from,key=byKey;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();el?.focus({preventScroll:true});if(!ok)return toast('Couldn’t copy. Select the text instead.')}confirm(el,n,key)};
+const copy=async(t,n,msg)=>{const el=from,key=byKey;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();el?.focus({preventScroll:true});if(!ok)return toast('Couldn’t copy. Select the text instead.')}confirm(el,n,key,msg)};
 const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b instanceof Blob?b:new Blob([b]));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast(`Downloaded ${n}`)};
 const paint=(s,c='#132318')=>s.replaceAll('currentColor',c);
 const logo=v=>{const [k,t]=v.split('|');return [paint(logos[k],t=='data-beam'?'#E1FF76':'#132318'),`finarkein-${k}-${t}`]};
@@ -165,7 +170,7 @@ const field=(cv,id,opt={})=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(
  let w=0,h=0,G=9,C0=0,R0=0,cols=0,rows=0,tone=tones(id),born=opt.assemble&&!reduce.matches?performance.now():0,raf=0,last=0,seen=true,prev=null,pal;
  let sum=0,mid=0;tone.forEach((t,n)=>{sum+=t;mid+=t*(n%GRID.w)});mid/=sum||1; // the picture's centre, kept in view on narrow screens
  const live=new Map; // cell index -> {t: touched at, s: current size}
- const read=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();pal={pale:v('--pale'),line:v('--art-c'),info:v('--node'),beam:v('--art-a'),deep:v('--art-b')}};
+ const read=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();pal={pale:v('--pale'),line:v('--art-c'),info:v('--node'),beam:v('--art-a'),deep:v('--art-b'),...opt.ink}};
  const T=(i,j)=>{const X=i+C0,Y=j+R0;return X<0||Y<0||X>=GRID.w||Y>=GRID.h?0:tone[Y*GRID.w+X]};
  const base=t=>t<.07?0:.32+.74*t;
  const put=(p,i,j,k,c)=>{if(k<.04)return;const z=k*G/S;x.save();x.fillStyle=c;x.translate((i+.5)*G,(j+.5)*G);x.scale(z,z);x.translate(-S/2,-S/2);x.fill(p);x.restore()};
@@ -218,7 +223,8 @@ addEventListener('resize',()=>ending());
  *  170   statement and sections rise 14px into place
  *
  * From the end of a page
- *    0   next page's panel leaves its place and slides to the top
+ *    0   next page's lime panel leaves its place and slides to the top
+ *  250   the lime dissolves, revealing the new header beneath it
  *  430   its statement and sections rise in beneath it
  *  620   the panel is the new page's header
  *
@@ -234,27 +240,40 @@ const NAV={
  fly:620,       // next panel travels to the top
  flyText:430,   // text follows once the panel has nearly landed
  push:620};     // extra scroll, in px, that opens the next page
+/* the next panel is Data Beam, so its artwork is drawn in greens, and its trail in Infra Green and Offlight */
+const ONBEAM={pale:'#C5E25A',line:'#94B23F',info:'#132318',beam:'#132318',deep:'#FFFCF5'};
 const EASE={out:'cubic-bezier(.23,1,.32,1)',move:'cubic-bezier(.77,0,.175,1)'};
 let cur,swapT=0,quick=false,flight=null;
 const after=p=>P[(P.indexOf(p)+1)%P.length];
 const setNav=p=>{const n=$('#nav'),i=P.indexOf(p),links=[...n.querySelectorAll(':scope>a')];links.forEach((a,k)=>{k==i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');const d=a.nextElementSibling;d.classList.toggle('open',k==i);d.inert=k!=i});
  $('.hl').style.transform=`translateY(${links.slice(0,i).reduce((y,a)=>y+a.offsetHeight,0)}px)`;document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines'};
 const render=p=>{stop?.();stop=null;const i=P.indexOf(p),nx=after(p),pk=prompts[p.id]?p.id:'ai-guidelines';
- $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}<footer>${i?'':`<div class="sign">${logos.horizontal}</div>`}<div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div><div class="nextw"><a class="hero next" href="#${nx.id}" aria-label="Next: ${nx.t}"><canvas aria-hidden="true"></canvas><span class="nt">${nx.t}</span><span class="tab">Next up${slot('chev')}</span><i class="push"></i></a></div></div>`;
+ $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div><div class="nextw"><a class="hero next" href="#${nx.id}" aria-label="Next: ${nx.t}"><canvas aria-hidden="true"></canvas><span class="nt">${nx.t}</span><span class="tab">Next up${slot('chev')}</span><i class="push"></i></a></div></div>`;
  document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
- const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown}),field($('.next canvas'),nx.id)];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f());shown=true;iconMode='copy';check()};
+ const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown}),field($('.next canvas'),nx.id,{ink:ONBEAM})];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f());shown=true;iconMode='copy';check()};
 let shown=false;
 const place=smooth=>{const h=location.hash.slice(1),e=h.includes('--')&&document.getElementById(h);if(e)e.scrollIntoView({behavior:smooth?'smooth':'instant'});else scrollTo({top:0,behavior:smooth?'smooth':'instant'});spy();ending()};
 const rise=(delay)=>{const m=reduce.matches?0:NAV.lift;$('.rest').animate([{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:'none'}],{duration:NAV.rise,delay,easing:EASE.out,fill:'backwards'})};
 /* the next panel grows and the finished page dims as the end comes into view */
 const ending=()=>{const w=$('.nextw');if(!w||flight)return;const b=w.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight-b.top)/b.height)),m=reduce.matches;$('.next').style.transform=m||k==1?'':`scale(${.72+.28*k})`;$('.page').style.opacity=k>0?1-.8*k:''};
-const land=()=>{if(!flight)return;const f=flight;flight=null;f.an.forEach(a=>a.cancel());f.el.remove();f.ghost.remove();$('.page .hero')?.classList.remove('wait')};
-/* hand the panel at the end of this page to the next page as its header */
+const land=()=>{if(!flight)return;const f=flight;flight=null;f.an.forEach(a=>a.cancel());f.el.remove();f.ghost.remove();$('.page .hero')?.classList.remove('landing')};
+/* easter egg: a band of Data Beam, drawn by Glimm (vendor/glimm.js), in two places only. It rises with the next panel when that is
+   clicked, and runs out from the button when a prompt is copied. It loads on first hover and never holds anything up. */
+const SWEEP={ms:980,fade:240,tight:9,swell:.3,colors:['#F4FFC9','#E1FF76','#C2E835','#E1FF76']};
+const egg={load:null,ctl:null,run:null,
+ get(){return egg.load||=new Promise(ok=>{const x=document.createElement('script');x.src='vendor/glimm.js';x.onload=ok;x.onerror=()=>{egg.load=null};document.head.append(x)})},
+ async play(o={}){await egg.get();if(reduce.matches)return;const G=window.glimm;if(!egg.ctl){const c=document.createElement('canvas');c.className='egg';c.setAttribute('aria-hidden','true');document.body.append(c);egg.ctl=G.createShader({canvas:c,swellAmount:SWEEP.swell,bandTight:SWEEP.tight,palette:G.resolvePalette(SWEEP.colors)});if(!egg.ctl){c.remove();egg.play=()=>{};return}}
+  egg.run?.cancel();const c=egg.ctl.canvas;c.hidden=false;c.style.opacity='';egg.ctl.setProgress(0);egg.ctl.setAlpha(0);const run=egg.run=G.playSweep(egg.ctl,{sweepMs:o.ms||SWEEP.ms,outroMs:SWEEP.fade,easing:'easeInOutCubic',direction:o.direction||'btt',origin:o.origin,swellAmount:SWEEP.swell,bandTight:SWEEP.tight,palette:SWEEP.colors});run.done.then(()=>{if(egg.run==run)egg.stop()})},
+ stop(){egg.run?.cancel();egg.run=null;if(egg.ctl)egg.ctl.canvas.hidden=true}};
+document.addEventListener('pointerover',e=>{if(!reduce.matches&&e.target.closest?.('.next,[data-prompt]'))egg.get()});
+/* hand the panel at the end of this page to the next page. The real header makes the same journey underneath, and the lime panel dissolves to reveal it */
 const fly=(p,el)=>{const a=el.getBoundingClientRect(),pg=$('.page'),g=pg.getBoundingClientRect(),ghost=document.createElement('div');stop?.();stop=null;ghost.className='ghost';ghost.style.cssText=`left:${g.left}px;top:${g.top}px;width:${g.width}px`;ghost.append(pg);
- el.style.transform='';el.classList.add('fly');document.body.append(ghost,el);render(p);place();const hero=$('.page .hero'),b=hero.getBoundingClientRect();hero.classList.add('wait');
- el.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;const s=a.width/b.width;
- const go=el.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${s})`},{transform:'none'}],{duration:NAV.fly,easing:EASE.move,fill:'both'});
- flight={el,ghost,an:[go,ghost.animate([{opacity:pg.style.opacity||1},{opacity:0}],{duration:200,easing:'ease',fill:'both'})]};rise(NAV.flyText);const mine=flight;go.finished.then(()=>{if(flight==mine)land()}).catch(()=>{})};
+ el.style.transform='';el.classList.add('fly');document.body.append(ghost,el);render(p);place();const hero=$('.page .hero'),b=hero.getBoundingClientRect(),nt=el.querySelector('.nt');hero.classList.add('landing');
+ el.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+ const path=[{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`},{transform:'none'}],o={duration:NAV.fly,easing:EASE.move,fill:'both'},go=el.animate(path,o);
+ flight={el,ghost,an:[go,hero.animate(path,o),...[nt,hero.querySelector('h1')].map((e,i,l)=>e.animate([{transform:getComputedStyle(l[0]).transform},{transform:'none'}],o)),
+  el.animate([{opacity:1},{opacity:0}],{duration:NAV.fly*.55,delay:NAV.fly*.4,easing:'ease',fill:'both'}),
+  ghost.animate([{opacity:pg.style.opacity||1},{opacity:0}],{duration:200,easing:'ease',fill:'both'})]};rise(NAV.flyText);const mine=flight;go.finished.then(()=>{if(flight==mine)land()}).catch(()=>{})};
 const route=()=>{const h=location.hash.slice(1),p=P.find(x=>x.id==h.split('--')[0])||P[0],first=!cur,key=quick,from=ending.el;quick=false;ending.el=null;menu(false,first||key);
  if(p===cur&&!swapT){place(!first&&!key&&!reduce.matches);return}
  land();clearTimeout(swapT);swapT=0;const m=$('#main');m.getAnimations().forEach(a=>{if(a.id=='out')a.commitStyles?.();a.cancel()});cur=p;$('#nav').classList.toggle('now',first||key);setNav(p);
@@ -263,7 +282,7 @@ const route=()=>{const h=location.hash.slice(1),p=P.find(x=>x.id==h.split('--')[
  if(from?.isConnected&&!reduce.matches){m.style.opacity='';fly(p,from);m.focus({preventScroll:true});return}
  const o=m.animate([{opacity:getComputedStyle(m).opacity},{opacity:0}],{duration:NAV.out,easing:'ease',fill:'forwards'});o.id='out';
  swapT=setTimeout(()=>{show();$('.page .hero').animate([{opacity:0},{opacity:1}],{duration:NAV.art,easing:'ease',fill:'backwards'});rise(NAV.riseDelay)},NAV.out)};
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;quick=!e.detail;if(a.classList.contains('next'))ending.el=quick?null:a;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;quick=!e.detail;if(a.classList.contains('next')){ending.el=quick?null:a;if(!quick&&!reduce.matches)egg.play()}else egg.stop();
  if(a.hash==location.hash){e.preventDefault();route()}},true);
 /* scrolling on past the end opens the next page. It takes a fresh push after the scroll has come to rest, so momentum never does it. */
 {let sum=0,at=0,rest=false,t=0;
@@ -276,10 +295,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 const pick=(b,focus)=>{document.querySelectorAll('.tb').forEach(x=>{const on=x==b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#sp-'+x.dataset.face).hidden=!on});if(focus)b.focus()};
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tb');if(!t)return;const l=[...document.querySelectorAll('.tb')],i=l.indexOf(t),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];if(n==null)return;e.preventDefault();pick(l[(n+l.length)%l.length],true)});
 document.addEventListener('change',e=>{if(e.target.matches('select'))check()});
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;from=b;byKey=!e.detail;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;from=b;byKey=!e.detail;if(d.prompt&&!byKey&&!reduce.matches){const q=b.getBoundingClientRect();egg.play({direction:'origin',origin:[(q.x+q.width/2)/innerWidth,(q.y+q.height/2)/innerHeight],ms:820})}
  if(d.face)pick(b);
  else if(d.copy)copy(d.copy,d.name);
- else if(d.prompt)copy(prompts[d.prompt],d.prompt=='ai-guidelines'?'the full brand prompt':`${d.prompt=='color'?'colour':d.prompt} as a prompt`);
+ else if(d.prompt)copy(prompts[d.prompt],'prompt','Prompt copied');
  else if(d.text=='css')copy(css,'CSS tokens');else if(d.text=='type')copy(typeCss,'type styles');else if(d.text=='json')copy(json,'JSON tokens');else if(d.text=='save')save(prompts['ai-guidelines'],'finarkein-brand.md');
  else if(d.csvg)copy(logo(d.csvg)[0],'logo SVG');
  else if(d.dsvg){const [s,n]=logo(d.dsvg);save(new Blob([s],{type:'image/svg+xml'}),n+'.svg')}

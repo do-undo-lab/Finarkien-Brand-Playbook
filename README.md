@@ -26,3 +26,5 @@ Forma DJR loads from an Adobe Fonts kit. The kit has no Forma DJR Banner, so tit
 ## Credits
 
 `illustration-maker/` is the Finarkein Illustration Maker, made by KrAryan at do/undo. Its own README lists its licences.
+
+`vendor/glimm.js` is a small bundle of [Glimm](https://glimm.dev) 0.5.0 by Noman Ijaz, under the MIT licence in `vendor/glimm-LICENSE.txt`. It draws the sweep on the next-page click and when a prompt is copied.
