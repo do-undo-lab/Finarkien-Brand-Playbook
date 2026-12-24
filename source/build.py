@@ -104,24 +104,6 @@ art('sample-positive','#AED2FB','#E1FF76','#132318');art('sample-negative','#ED6
 Image.alpha_composite(Image.new('RGBA',src.size,'#FFFCF5'),src).convert('RGB').resize((1000,1000)).save(A/'illustrations/sample-source.webp',quality=88)
 (A/'line-art').mkdir();line={}
 for k in C['lineArt']['items']:line[k]=(S/'line-art'/f'{k}.svg').read_text();(A/'line-art'/f'{k}.svg').write_text(line[k])
-# page art: brand images sampled to a 116 x 62 grid of tones, one hex digit per cell
-from PIL import ImageDraw,ImageChops,ImageOps
-GW,GH=116,62
-def pack(im):return ''.join('0123456789abcdef'[min(15,round(v/17))] for v in im.convert('L').resize((GW,GH),Image.LANCZOS).tobytes())
-def line_art(k,cx=74,rows=54):
-    d=fz.open(stream=line[k].encode(),filetype='svg');z=3;q=d[0].get_pixmap(matrix=fz.Matrix(z,z),alpha=False);im=Image.frombytes('RGB',(q.width,q.height),q.samples)
-    ink=ImageChops.difference(im,Image.new('RGB',im.size,im.getpixel((2,2)))).convert('L').point(lambda v:255 if v>26 else 0)
-    b=ink.getbbox();m=ink.crop((b[0]-6,b[1]-6,b[2]+6,b[3]+6));o=m.copy();ImageDraw.floodfill(o,(0,0),128)
-    body=o.point(lambda v:0 if v==128 else 82);t=ImageChops.lighter(body,m)
-    h=rows*10;w=round(t.width*h/t.height)
-    if w>84*10:h=round(h*840/w);w=840
-    c=Image.new('L',(GW*10,GH*10),0);c.paste(t.resize((w,h)),(cx*10-w//2,(GH*10-h)*3//4));return pack(c)
-art_={}
-for k,n in dict(introduction='financial-signals',logo='institutional-banking',shapes='taxation',illustration='investment',icons='insurance',**{'in-use':'pension'}).items():art_[k]=line_art(n)
-v=fz.Pixmap(D,next(i['xref'] for i in D[33].get_image_info(xrefs=True) if i['width']>1000));v=fz.Pixmap(fz.csRGB,v) if v.n!=3 else v
-land=Image.frombytes('RGB',(v.width,v.height),v.samples).crop((420,0,1388,505)).convert('L');art_['messaging']=pack(ImageOps.invert(ImageOps.autocontrast(land,cutoff=2)))
-la=src.split()[3];lt=Image.new('L',src.size,0);lt.paste(ImageOps.invert(src.convert('L')).point(lambda v:90+v*165//255),mask=la);b=la.point(lambda v:255 if v>120 else 0).getbbox();lt=lt.crop(b);h=560;w=lt.width*h//lt.height
-c=Image.new('L',(GW*10,GH*10),0);c.paste(lt.resize((w,h)),(740-w//2,40));art_['color']=pack(c)
 # tokens
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in(0,2,4));slug=lambda s:s.lower().replace(' ','-')
 css=':root {\n'+''.join(f'  --{slug(n)}: #{h};\n' for n,h,_,_ in C['colors'])+'''  --font-title: "Forma DJR Banner", "forma-djr-banner", "forma-djr-deck", "Inter Tight", Arial, sans-serif;
@@ -153,7 +135,7 @@ for k,v in pages.items():(A/'prompts'/f'{k}.md').write_text(v)
 (R/'llms.txt').write_text(full)
 sizes={str(p.relative_to(A)):Image.open(p).size for d in('images','illustrations') for p in sorted((A/d).iterdir())}
 from thumbs import thumbs
-(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,frames=frames,bset=bset,dset=dset,deck=deck,bold=bold,line=line,thumbs=thumbs(shapes,logos['symbol'],dset,icons,line['investment']),prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
+(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,frames=frames,bset=bset,dset=dset,deck=deck,bold=bold,line=line,thumbs=thumbs(shapes,logos['symbol'],dset,icons,line['investment'],line['financial-signals']),prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
 z=R/'finarkein-brand-assets.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
     for p in sorted(A.rglob('*')):

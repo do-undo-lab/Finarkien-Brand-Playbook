@@ -1,5 +1,5 @@
 {
-const {c:C,logos,shapes,icons,line,banner,art,bset,dset,deck,bold,thumbs,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const {c:C,logos,shapes,icons,line,banner,bset,dset,deck,bold,thumbs,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const hex=Object.fromEntries(C.colors.map(x=>[x[0],'#'+x[1]])),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
@@ -133,75 +133,66 @@ const logo=v=>{const [k,t]=v.split('|');return [paint(logos[k],t=='data-beam'?'#
 const png=s=>new Promise((ok,no)=>{const [,w,h]=s.match(/viewBox="0 0 (\S+) (\S+)"/),i=new Image,W=1600,H=Math.round(W*h/w);i.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(i,0,0,W,H);c.toBlob(b=>b?ok(b):no(),'image/png')};i.onerror=no;i.src='data:image/svg+xml,'+encodeURIComponent(s.replace('<svg ',`<svg width="${W}" height="${H}" `))});
 let stop;
 /* ─────────────────────────────────────────────────────────
- * ARTWORK TRAIL STORYBOARD
+ * ILLUSTRATION STORYBOARD
  *
- * Each page opens on a pale image made of crosses. The pointer leaves a
- * ragged trail across it, and every touched cell runs this on its own
- * clock (ms after touch). It tells the playbook's three-layer model.
+ * Page headers and thumbnails share one design: a subtle grid, a name, and
+ * one ASCII illustration made of brand shapes that sit on that grid.
+ * source/thumbs.py draws two poses of each object: at rest, and acting out
+ * what the section is for.
  *
- *    0ms   surface       cross shrinks away
- *  150ms   information   small green dot appears
- *  600ms   reveal        dot opens into a Data Beam circle
- * 2300ms   the circle closes
- * 2550ms   surface       cross settles back
+ *  on first view  0-520ms  shapes arrive in a wave from the lower left
+ *  on hover       0-260ms  only the shapes that differ close, change and
+ *                          open again, so the object moves
+ *  on leave                the same, back to rest
+ *
+ * In a page header the pointer also leaves a short trail in the empty grid:
+ *    0ms   a small dot
+ *  350ms   it opens into a circle or cross
+ * 1200ms   it closes
+ *
+ * Every shape eases from its current size, so any of this can turn around.
  * ───────────────────────────────────────────────────────── */
-const TRAIL={
- information:150,  // green dot appears
- reveal:600,       // circle opens
- close:2300,       // circle closes
- rest:2550,        // cross returns, cell goes idle
- jitter:900,       // each cell runs up to this much later, so the trail blooms unevenly
- radius:6.2,       // reach of the pointer, in cells
- speed:15,         // how quickly a cell eases to its next size
- assemble:750};    // introduction only: cells arrive over this long
-const GRID={w:116,h:62};
-/* pages without an image draw a simple figure instead */
-const figure={
- typography:(c,W,H)=>{c.font=`500 ${H*.88}px "forma-djr-deck","Inter Tight",Arial`;c.textAlign='right';c.fillText('Aa',W*.9,H*.86)},
- 'ai-guidelines':(c,W,H)=>{for(const o of [W*.3,W*.62]){const q=H*.62,m=H*.5,t=H*.055;c.moveTo(o,m-t);c.lineTo(o+q*.72,m-t);c.lineTo(o+q*.4,m-H*.32);c.lineTo(o+q*.62,m-H*.32);c.lineTo(o+q,m);c.lineTo(o+q*.62,m+H*.32);c.lineTo(o+q*.4,m+H*.32);c.lineTo(o+q*.72,m+t);c.lineTo(o,m+t);c.closePath()}c.fill()},
- exports:(c,W,H)=>{const x=W*.66,t=H*.06;c.moveTo(x-t,H*.12);c.lineTo(x+t,H*.12);c.lineTo(x+t,H*.46);c.lineTo(x+H*.25,H*.28);c.lineTo(x+H*.25,H*.43);c.lineTo(x,H*.68);c.lineTo(x-H*.25,H*.43);c.lineTo(x-H*.25,H*.28);c.lineTo(x-t,H*.46);c.closePath();c.rect(x-H*.4,H*.78,H*.8,H*.1);c.fill()}};
-const tones=id=>{if(art[id])return Float32Array.from(art[id],v=>parseInt(v,16)/15);const q=6,m=document.createElement('canvas');m.width=GRID.w*q;m.height=GRID.h*q;const c=m.getContext('2d',{willReadFrequently:true});c.beginPath();figure[id](c,m.width,m.height);const d=c.getImageData(0,0,m.width,m.height).data;return Float32Array.from({length:GRID.w*GRID.h},(_,n)=>{const X=n%GRID.w,Y=n/GRID.w|0;let a=0;for(let v=0;v<q;v++)for(let u=0;u<q;u++)a+=d[((Y*q+v)*m.width+X*q+u)*4+3];return a/(q*q*255)*(.5+.35*Math.sin(X*.21+Math.sin(Y*.3)*1.4))})};
+const ART={
+ arrive:520,       // how long the wave takes to cross, first time
+ change:260,       // and between poses
+ speed:22,         // how quickly a shape eases to its size
+ reveal:350,       // trail: dot opens into a shape
+ close:1200,       // trail: shape closes
+ jitter:500,       // trail: cells run up to this much later, so it blooms unevenly
+ radius:5.5};      // trail: reach of the pointer, in cells
+const INKS=['#132318','#558944','#E1FF76'],SIZE=[.46,.64,.84],BIG=[.6,.8,.96]; // Data Beam is pale on Offlight, so its shapes are larger
 const rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
-const field=(cv,id,opt={})=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(shapes[k].match(/ d="([^"]+)"/)[1]),cross=pt('cross'),circle=pt('circle'),host=opt.host||cv.closest('.hero');
- let w=0,h=0,G=9,C0=0,R0=0,cols=0,rows=0,tone=tones(id),born=opt.assemble&&!reduce.matches?performance.now():0,raf=0,last=0,seen=true,prev=null,pal;
- let sum=0,mid=0;tone.forEach((t,n)=>{sum+=t;mid+=t*(n%GRID.w)});mid/=sum||1; // the picture's centre, kept in view on narrow screens
- const live=new Map; // cell index -> {t: touched at, s: current size}
- const read=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();pal={pale:v('--pale'),line:v('--art-c'),info:v('--node'),beam:v('--art-a'),deep:v('--art-b'),...opt.ink}};
- const T=(i,j)=>{const X=i+C0,Y=j+R0;return X<0||Y<0||X>=GRID.w||Y>=GRID.h?0:tone[Y*GRID.w+X]};
- const base=t=>t<.07?0:.32+.74*t;
- const put=(p,i,j,k,c)=>{if(k<.04)return;const z=k*G/S;x.save();x.fillStyle=c;x.translate((i+.5)*G,(j+.5)*G);x.scale(z,z);x.translate(-S/2,-S/2);x.fill(p);x.restore()};
- const shade=t=>t>.56?pal.line:pal.pale;
- const wipe=(i,j)=>x.clearRect(i*G-.6,j*G-.6,G+1.2,G+1.2);
- const full=now=>{const q=devicePixelRatio||1;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=j*cols+i;if(live.has(n))continue;const u=born?Math.min(1,Math.max(0,((now-born)-rnd(n)*TRAIL.assemble*.65)/(TRAIL.assemble*.35))):1;put(cross,i,j,base(T(i,j))*u*(2-u),shade(T(i,j)))}};
- const cell=(n,o,now,dt)=>{const i=n%cols,j=n/cols|0,a=now-o.t-rnd(n+7)*TRAIL.jitter*Math.min(1,Math.max(0,(now-o.t)/TRAIL.reveal)),b=base(T(i,j));let to,p,c;
-  if(a<TRAIL.information){to=0;p=cross;c=shade(T(i,j))}else if(a<TRAIL.reveal){to=.34;p=circle;c=pal.info}else if(a<TRAIL.close){to=.62+.34*T(i,j);p=circle;c=rnd(n)>.8?pal.deep:pal.beam}else if(a<TRAIL.rest){to=0;p=circle;c=pal.beam}else{to=b;p=cross;c=shade(T(i,j));if(o.s>b*.97){live.delete(n);wipe(i,j);put(cross,i,j,b,c);return}}
-  o.s+=(to-o.s)*Math.min(1,dt*TRAIL.speed);wipe(i,j);put(p,i,j,o.s,c)};
- const tick=now=>{raf=0;const dt=Math.min(.04,(now-(last||now-16))/1000);last=now;if(born){full(now);if(now-born>TRAIL.assemble)born=0}live.forEach((o,n)=>cell(n,o,now,dt));if(born||live.size)wake();else last=0};
- const wake=()=>{if(!raf&&seen&&w)raf=requestAnimationFrame(tick)};
- const touch=(px,py)=>{const now=performance.now(),r=TRAIL.radius*(opt.reach||1),ci=px/G,cj=py/G;for(let j=Math.max(0,cj-r|0);j<=Math.min(rows-1,cj+r);j++)for(let i=Math.max(0,ci-r|0);i<=Math.min(cols-1,ci+r);i++){const n=j*cols+i;if(T(i,j)<.07)continue;const d=Math.hypot(i+.5-ci,j+.5-cj)/r,edge=.55+.3*Math.sin(i*.55+Math.sin(j*.6)*1.6)+.3*rnd(n);if(d>edge)continue;const o=live.get(n);
-   if(!o)live.set(n,{t:now,s:base(T(i,j))});else if(now-o.t>TRAIL.close)o.t=now-TRAIL.information;else if(now-o.t>TRAIL.reveal+TRAIL.jitter)o.t=now-TRAIL.reveal-TRAIL.jitter}wake()};
- const size=()=>{w=cv.clientWidth;h=cv.clientHeight;if(!w)return;const q=devicePixelRatio||1;G=opt.cell||(w<520?5.6:Math.max(8,w/GRID.w));cols=Math.ceil(w/G);rows=Math.ceil(h/G);C0=opt.cell||w<520?Math.max(0,Math.min(GRID.w-cols,Math.round(opt.cx?opt.cx-cols/2:mid-cols*.62))):0;R0=GRID.h-rows-(opt.lift||0);cv.width=w*q;cv.height=h*q;live.clear();read();full(performance.now());if(born)wake()};
- const ro=new ResizeObserver(size);ro.observe(cv);
- if(id=='typography')document.fonts.load('500 40px "forma-djr-deck"').then(()=>{if(w){tone=tones(id);live.clear();full(performance.now())}}).catch(()=>{});
- const io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake();else{cancelAnimationFrame(raf);raf=0;if(live.size){live.clear();full(performance.now())}}});io.observe(cv);
- const at=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
- const move=e=>{if(reduce.matches||e.pointerType!='mouse')return;const c=at(e),f=prev||c,n=Math.max(1,Math.ceil(Math.hypot(c[0]-f[0],c[1]-f[1])/(G*3)));for(let k=1;k<=n;k++)touch(f[0]+(c[0]-f[0])*k/n,f[1]+(c[1]-f[1])*k/n);prev=c},out=()=>prev=null,tap=e=>{if(!reduce.matches&&e.pointerType!='mouse')touch(...at(e))};
- host.addEventListener('pointermove',move);host.addEventListener('pointerleave',out);host.addEventListener('pointerdown',tap);
- return()=>{cancelAnimationFrame(raf);seen=false;live.clear();if(w)full(performance.now());ro.disconnect();io.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',out);host.removeEventListener('pointerdown',tap)}};
-/* ─────────────────────────────────────────────────────────
- * THUMBNAIL STORYBOARD
- *
- * A subtle grid, the section's name, and one line illustration that acts
- * out what the section is for. source/thumbs.py says which part moves.
- *
- *  on first view   parts start in their acted pose and settle (once)
- *  on hover     0  the lead part moves
- *          40-120  supporting parts follow
- *  on leave     0  everything returns together, faster
- *
- * All of it is CSS transitions, so it turns around from wherever it is.
- * ───────────────────────────────────────────────────────── */
-const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><h3>${x.n}</h3>${thumbs[x.id]}</a>`).join('')}</div>`;
+const board=(cv,id,trail)=>{const x=cv.getContext('2d'),S=250,pt=k=>new Path2D(shapes[k].match(/ d="([^"]+)"/)[1]),dot=pt('circle'),cross=pt('cross'),host=cv.parentElement,[cw,rest,act]=thumbs[id],ch=rest.length/cw,still=reduce.matches||byKeys;
+ let w=0,h=0,q=1,G=6,cols=0,rows=0,ox=0,oy=0,raf=0,last=0,seen=false,arrived=false,prev=null,pose=rest,back=0;
+ const at=new Uint8Array(rest.length),size=new Float32Array(rest.length),live=new Map,wake=new Map; // object cells: shape now and its size; cells in motion: when they start; trail cells
+ const put=(p,i,j,k,c)=>{const z=k*G/S*q,X=((i+.5)*G)*q-z*S/2,Y=((j+.5)*G)*q-z*S/2;x.setTransform(z,0,0,z,X,Y);x.fillStyle=c;x.fill(p)};
+ const wipe=(i,j)=>{x.setTransform(q,0,0,q,0,0);x.clearRect(i*G,j*G,G,G)};
+ const shape=(n,k)=>{const c=at[n];if(c&&k>.03)put(c<4?cross:dot,ox+n%cw,oy+(n/cw|0),(c>6?BIG:SIZE)[(c-1)%3]*k*1.08,INKS[(c-1)/3|0])};
+ const all=()=>{x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);for(let n=0;n<at.length;n++)if(at[n])shape(n,size[n])};
+ const jump=()=>{live.clear();for(let n=0;n<at.length;n++){at[n]=+pose[n];size[n]=1}};
+ const go=(p,ms)=>{pose=p;const now=performance.now();for(let n=0;n<at.length;n++)if(at[n]!=pose[n]||size[n]<1)live.set(n,now+ms*(.35*(n%cw)/cw+.4*(1-(n/cw|0)/ch)+.25*rnd(n)));run()};
+ const tick=now=>{raf=0;const dt=Math.min(.04,(now-(last||now-16))/1000),f=Math.min(1,dt*ART.speed);last=now;
+  live.forEach((t,n)=>{if(now<t)return;const to=+pose[n],same=at[n]==to;size[n]+=((same&&to?1:0)-size[n])*f;if(!same&&size[n]<.12){at[n]=to;if(!to)size[n]=0}const done=at[n]==to&&(!to||size[n]>.97);if(done){size[n]=to?1:0;live.delete(n)}wipe(ox+n%cw,oy+(n/cw|0));shape(n,size[n])});
+  wake.forEach((o,n)=>{const i=n%cols,j=n/cols|0,a=now-o.t-rnd(n+7)*ART.jitter*Math.min(1,(now-o.t)/ART.reveal),to=a>ART.close?0:a>ART.reveal?.7:.24;o.s+=(to-o.s)*Math.min(1,dt*14);if(taken(i,j)){wake.delete(n);return}wipe(i,j);if(!to&&o.s<.05){wake.delete(n);return}const v=rnd(n);put(a>ART.reveal&&v>.5?cross:dot,i,j,o.s,v>.86?'#558944':v>.62?'#D3F25F':'#D5CFC1')});
+  if(live.size||wake.size)run();else{last=0;all()}}; // a clean repaint once everything is still
+ const run=()=>{if(!raf&&seen&&w)raf=requestAnimationFrame(tick)};
+ const taken=(i,j)=>{const X=i-ox,Y=j-oy;if(X<0||Y<0||X>=cw||Y>=ch)return false;const n=Y*cw+X;return at[n]>0||pose[n]!='0'};
+ const touch=(px,py)=>{const now=performance.now(),r=ART.radius,ci=px/G,cj=py/G;for(let j=Math.max(0,cj-r|0);j<=Math.min(rows-1,cj+r);j++)for(let i=Math.max(0,ci-r|0);i<=Math.min(cols-1,ci+r);i++){const n=j*cols+i,d=Math.hypot(i+.5-ci,j+.5-cj)/r,edge=.3+.3*Math.sin(i*.55+Math.sin(j*.6)*1.6)+.4*rnd(n);if(d>edge||taken(i,j))continue;const o=wake.get(n);
+   if(!o)wake.set(n,{t:now,s:0});else if(now-o.t>ART.reveal+ART.jitter)o.t=now-ART.reveal-ART.jitter}run()};
+ /* the grid is a whole number of cells per square, so every shape sits on it */
+ const fit=()=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W||W==w&&H==h)return;w=W;h=H;q=devicePixelRatio||1;const small=w<600,sq=trail?(small?8:24):small&&w<240?6:12,most=Math.min((h-(trail?small?148:52:w<240?48:64))/60,w*(small&&(trail||w<240)?.84:.54)/64),sub=Math.ceil(w/sq/most);cols=sq*sub;G=w/cols;rows=Math.ceil(h/G);const pad=trail&&!small?36:w<240?10:22;ox=cols-cw-Math.round(pad/G);oy=Math.floor(h/G)-ch-Math.round(pad/G);
+  host.style.setProperty('--g',G*sub+'px');cv.width=w*q;cv.height=h*q;wake.clear();if(arrived)jump();all()};
+ const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+ const io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(!seen){cancelAnimationFrame(raf);raf=0;wake.clear();if(arrived){jump();all()}return}if(!arrived&&(still||e.intersectionRatio>.3)){arrived=true;if(still){jump();all()}else go(pose,ART.arrive)}run()},{threshold:[0,.3,.35]});io.observe(cv);
+ /* a header never depends on animation to appear: if frames are paused, draw it as it should be */
+ const sure=trail?setTimeout(()=>{if(!arrived||at.every(v=>!v)){arrived=true;jump();all()}},1200):0;
+ const xy=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ const over=e=>{if(!reduce.matches&&e.pointerType=='mouse'&&arrived)go(act,ART.change)},out=e=>{prev=null;if(e.pointerType=='mouse'&&pose==act)go(rest,ART.change)};
+ const move=e=>{if(reduce.matches||e.pointerType!='mouse')return;const c=xy(e),f=prev||c,n=Math.max(1,Math.ceil(Math.hypot(c[0]-f[0],c[1]-f[1])/(G*3)));for(let k=1;k<=n;k++)touch(f[0]+(c[0]-f[0])*k/n,f[1]+(c[1]-f[1])*k/n);prev=c};
+ const tap=e=>{if(reduce.matches||e.pointerType=='mouse'||!arrived)return;touch(...xy(e));go(act,ART.change);clearTimeout(back);back=setTimeout(()=>go(rest,ART.change),1100)};
+ const on=[['pointerenter',over],['pointerleave',out],...(trail?[['pointermove',move],['pointerdown',tap]]:[])];on.forEach(([k,f])=>host.addEventListener(k,f));
+ return()=>{seen=false;cancelAnimationFrame(raf);clearTimeout(back);clearTimeout(sure);ro.disconnect();io.disconnect();on.forEach(([k,f])=>host.removeEventListener(k,f))}};
+const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><canvas aria-hidden="true"></canvas><h3>${x.n}</h3></a>`).join('')}</div>`;
 const menu=(on,key)=>{const e=$('#side'),m=$('#menu');if(!narrow.matches)on=false;e.classList.toggle('now',!!key);e.classList.toggle('open',on);e.inert=narrow.matches&&!on;$('#main').inert=on;document.body.classList.toggle('locked',on);m.setAttribute('aria-expanded',on);m.textContent=on?'Close':'Menu'};
 narrow.addEventListener('change',()=>menu(false,true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#side').classList.contains('open')){menu(false,true);$('#menu').focus()}});
@@ -228,16 +219,14 @@ const NAV={
  riseDelay:40,  // text follows the artwork
  lift:14};      // how far text rises, px
 const EASE={out:'cubic-bezier(.23,1,.32,1)'};
-let cur,swapT=0,quick=false;
+let cur,swapT=0,quick=false,byKeys=false;
 const after=p=>P[(P.indexOf(p)+1)%P.length];
 const setNav=p=>{const n=$('#nav'),i=P.indexOf(p),links=[...n.querySelectorAll(':scope>a')];links.forEach((a,k)=>{k==i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');const d=a.nextElementSibling;d.classList.toggle('open',k==i);d.inert=k!=i});
  $('.hl').style.transform=`translateY(${links.slice(0,i).reduce((y,a)=>y+a.offsetHeight,0)}px)`;document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines'};
 const render=p=>{stop?.();stop=null;const i=P.indexOf(p),nx=after(p),pk=prompts[p.id]?p.id:'ai-guidelines';
  $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<div class="say"><h2>${x.t}</h2>${x.intro?`<p>${x.intro}</p>`:''}</div><div class="body">${x.h}</div>`}</section>`).join('')}<a class="next" href="#${nx.id}"><span>${i==P.length-1?'Back to the start':'Next section'}</span><b>${nx.n}</b>${slot('chev')}</a><footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div></div>`;
  document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
- const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown})];stop=()=>st.forEach(f=>f());shown=true;settle()};
-let shown=false,seen=null,byKeys=false;
-const settle=()=>{seen?.disconnect();const l=[...document.querySelectorAll('.cover')];if(!l.length||reduce.matches||byKeys)return;l.forEach(c=>c.classList.add('act'));seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);e.target.classList.replace('act','set');setTimeout(()=>e.target.classList.remove('set'),900)}}),{threshold:.55});l.forEach(c=>seen.observe(c))};
+ const all=[board($('.page .hero canvas'),p.id,true),...[...document.querySelectorAll('.cover')].map(c=>board(c.querySelector('canvas'),c.hash.slice(1)))];stop=()=>all.forEach(f=>f())};
 const place=smooth=>{const h=location.hash.slice(1),e=h.includes('--')&&document.getElementById(h);if(e)e.scrollIntoView({behavior:smooth?'smooth':'instant'});else scrollTo({top:0,behavior:smooth?'smooth':'instant'});spy()};
 const rise=(delay)=>{const m=reduce.matches?0:NAV.lift;$('.rest').animate([{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:'none'}],{duration:NAV.rise,delay,easing:EASE.out,fill:'backwards'})};
 /* easter egg: a band of Data Beam, drawn by Glimm (vendor/glimm.js), in two places only. It rises when the next section is
