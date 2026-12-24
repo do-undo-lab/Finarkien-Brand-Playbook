@@ -183,11 +183,10 @@ const field=(cv,id,opt={})=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(
  const ro=new ResizeObserver(size);ro.observe(cv);
  if(id=='typography')document.fonts.load('500 40px "forma-djr-deck"').then(()=>{if(w){tone=tones(id);live.clear();full(performance.now())}}).catch(()=>{});
  const io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake();else{cancelAnimationFrame(raf);raf=0;if(live.size){live.clear();full(performance.now())}}});io.observe(cv);
- const mo=new MutationObserver(()=>{read();full(performance.now())});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  const at=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
  const move=e=>{if(reduce.matches||e.pointerType!='mouse')return;const c=at(e),f=prev||c,n=Math.max(1,Math.ceil(Math.hypot(c[0]-f[0],c[1]-f[1])/(G*3)));for(let k=1;k<=n;k++)touch(f[0]+(c[0]-f[0])*k/n,f[1]+(c[1]-f[1])*k/n);prev=c},out=()=>prev=null,tap=e=>{if(!reduce.matches&&e.pointerType!='mouse')touch(...at(e))};
  host.addEventListener('pointermove',move);host.addEventListener('pointerleave',out);host.addEventListener('pointerdown',tap);
- return()=>{cancelAnimationFrame(raf);seen=false;ro.disconnect();io.disconnect();mo.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',out);host.removeEventListener('pointerdown',tap)}};
+ return()=>{cancelAnimationFrame(raf);seen=false;live.clear();if(w)full(performance.now());ro.disconnect();io.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',out);host.removeEventListener('pointerdown',tap)}};
 /* ---------- cover panels: one per page, used on the introduction and as "More sections" ---------- */
 const cover={
  messaging:`<div class="cv-msg"><canvas data-field="messaging" aria-hidden="true"></canvas><b>We are <span class="br">Decisive</span></b></div>`,
@@ -204,21 +203,75 @@ const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}
 const menu=(on,key)=>{const e=$('#side'),m=$('#menu');if(!narrow.matches)on=false;e.classList.toggle('now',!!key);e.classList.toggle('open',on);e.inert=narrow.matches&&!on;$('#main').inert=on;document.body.classList.toggle('locked',on);m.setAttribute('aria-expanded',on);m.textContent=on?'Close':'Menu'};
 narrow.addEventListener('change',()=>menu(false,true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#side').classList.contains('open')){menu(false,true);$('#menu').focus()}});
-$('#nav').innerHTML=P.map(x=>`<a href="#${x.id}">${x.n}${x.s.length>1?slot('chev'):''}</a><div hidden>${x.s.map(({t})=>`<a href="#${x.id}--${slug(t)}">${t}</a>`).join('')}</div>`).join('');
+$('#nav').innerHTML='<span class="hl" aria-hidden="true"></span>'+P.map(x=>`<a href="#${x.id}">${x.n}${x.s.length>1?slot('chev'):''}</a><div class="sub" inert><div>${x.s.map(({t})=>`<a href="#${x.id}--${slug(t)}">${t}</a>`).join('')}</div></div>`).join('');
 /* mark the section being read */
 let ticking=false;const spy=()=>{ticking=false;const ss=[...document.querySelectorAll('#main section[id]')],end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let at=ss.filter(x=>x.getBoundingClientRect().top<innerHeight*.35).pop();if(end&&scrollY>0)at=ss.at(-1);document.querySelectorAll('#nav div a').forEach(a=>{const on=!!at&&a.hash=='#'+at.id;a.classList.toggle('here',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')})};
-addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});
-let cur;
-/* page changes are instant on purpose: this is a reference people move through constantly */
-const route=()=>{const h=location.hash.slice(1),sec=h.includes('--')?h:null,p=P.find(x=>x.id==(sec?h.split('--')[0]:h))||P[0],first=!cur;
- menu(false,first);
- if(p!==cur){cur=p;stop?.();stop=null;const i=P.indexOf(p),pk=prompts[p.id]?p.id:'ai-guidelines';
- const more=[P[i+1]||P[1],P[i+2]||P[i+1]&&P[1]||P[2]];
- $('#main').innerHTML=`<div class="col"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}${i?`<section class="wide more"><header><h2>More sections</h2></header>${covers(more)}</section>`:''}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div><a class="sign${i?' quiet':''}" href="#introduction" aria-label="Back to the introduction">${logos.horizontal}</a></footer></div>`;
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{spy();ending()})}},{passive:true});
+addEventListener('resize',()=>ending());
+/* ─────────────────────────────────────────────────────────
+ * NAVIGATION STORYBOARD
+ *
+ * From the sidebar (ms after the click)
+ *    0   highlight glides, old submenu folds, new one opens
+ *    0   page fades out
+ *  130   new page: artwork fades in
+ *  170   statement and sections rise 14px into place
+ *
+ * From the end of a page
+ *    0   next page's panel leaves its place and slides to the top
+ *  430   its statement and sections rise in beneath it
+ *  620   the panel is the new page's header
+ *
+ * A new choice at any point replaces the one before it. Keyboard
+ * navigation is instant.
+ * ───────────────────────────────────────────────────────── */
+const NAV={
+ out:130,       // old page fades
+ art:260,       // new artwork fades in
+ rise:380,      // text settles
+ riseDelay:40,  // text follows the artwork
+ lift:14,       // how far text rises, px
+ fly:620,       // next panel travels to the top
+ flyText:430,   // text follows once the panel has nearly landed
+ push:620};     // extra scroll, in px, that opens the next page
+const EASE={out:'cubic-bezier(.23,1,.32,1)',move:'cubic-bezier(.77,0,.175,1)'};
+let cur,swapT=0,quick=false,flight=null;
+const after=p=>P[(P.indexOf(p)+1)%P.length];
+const setNav=p=>{const n=$('#nav'),i=P.indexOf(p),links=[...n.querySelectorAll(':scope>a')];links.forEach((a,k)=>{k==i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');const d=a.nextElementSibling;d.classList.toggle('open',k==i);d.inert=k!=i});
+ $('.hl').style.transform=`translateY(${links.slice(0,i).reduce((y,a)=>y+a.offsetHeight,0)}px)`;document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines'};
+const render=p=>{stop?.();stop=null;const i=P.indexOf(p),nx=after(p),pk=prompts[p.id]?p.id:'ai-guidelines';
+ $('#main').innerHTML=`<div class="col"><div class="page"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><div class="rest"><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}<footer>${i?'':`<div class="sign">${logos.horizontal}</div>`}<div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div></footer></div></div><div class="nextw"><a class="hero next" href="#${nx.id}" aria-label="Next: ${nx.t}"><canvas aria-hidden="true"></canvas><span class="nt">${nx.t}</span><span class="tab">Next up${slot('chev')}</span><i class="push"></i></a></div></div>`;
  document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
- [...$('#nav').children].forEach((e,n)=>{if(n%2)e.hidden=(n-1)/2!=i;else n/2==i?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
- document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines';{const st=[field($('.hero canvas'),p.id,{assemble:!i&&first})];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f())}iconMode='copy';check();if(!first)$('#main').focus({preventScroll:true})}
- if(sec)document.getElementById(sec)?.scrollIntoView();else scrollTo(0,0);spy()};
+ const st=[field($('.page .hero canvas'),p.id,{assemble:!i&&!shown}),field($('.next canvas'),nx.id)];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f());shown=true;iconMode='copy';check()};
+let shown=false;
+const place=smooth=>{const h=location.hash.slice(1),e=h.includes('--')&&document.getElementById(h);if(e)e.scrollIntoView({behavior:smooth?'smooth':'instant'});else scrollTo({top:0,behavior:smooth?'smooth':'instant'});spy();ending()};
+const rise=(delay)=>{const m=reduce.matches?0:NAV.lift;$('.rest').animate([{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:'none'}],{duration:NAV.rise,delay,easing:EASE.out,fill:'backwards'})};
+/* the next panel grows and the finished page dims as the end comes into view */
+const ending=()=>{const w=$('.nextw');if(!w||flight)return;const b=w.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight-b.top)/b.height)),m=reduce.matches;$('.next').style.transform=m||k==1?'':`scale(${.72+.28*k})`;$('.page').style.opacity=k>0?1-.8*k:''};
+const land=()=>{if(!flight)return;const f=flight;flight=null;f.an.forEach(a=>a.cancel());f.el.remove();f.ghost.remove();$('.page .hero')?.classList.remove('wait')};
+/* hand the panel at the end of this page to the next page as its header */
+const fly=(p,el)=>{const a=el.getBoundingClientRect(),pg=$('.page'),g=pg.getBoundingClientRect(),ghost=document.createElement('div');stop?.();stop=null;ghost.className='ghost';ghost.style.cssText=`left:${g.left}px;top:${g.top}px;width:${g.width}px`;ghost.append(pg);
+ el.style.transform='';el.classList.add('fly');document.body.append(ghost,el);render(p);place();const hero=$('.page .hero'),b=hero.getBoundingClientRect();hero.classList.add('wait');
+ el.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;const s=a.width/b.width;
+ const go=el.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${s})`},{transform:'none'}],{duration:NAV.fly,easing:EASE.move,fill:'both'});
+ flight={el,ghost,an:[go,ghost.animate([{opacity:pg.style.opacity||1},{opacity:0}],{duration:200,easing:'ease',fill:'both'})]};rise(NAV.flyText);const mine=flight;go.finished.then(()=>{if(flight==mine)land()}).catch(()=>{})};
+const route=()=>{const h=location.hash.slice(1),p=P.find(x=>x.id==h.split('--')[0])||P[0],first=!cur,key=quick,from=ending.el;quick=false;ending.el=null;menu(false,first||key);
+ if(p===cur&&!swapT){place(!first&&!key&&!reduce.matches);return}
+ land();clearTimeout(swapT);swapT=0;const m=$('#main');m.getAnimations().forEach(a=>{if(a.id=='out')a.commitStyles?.();a.cancel()});cur=p;$('#nav').classList.toggle('now',first||key);setNav(p);
+ const show=()=>{swapT=0;m.style.opacity='';m.getAnimations().forEach(a=>a.cancel());render(p);place();if(!first)m.focus({preventScroll:true})};
+ if(first||key){show();return}
+ if(from?.isConnected&&!reduce.matches){m.style.opacity='';fly(p,from);m.focus({preventScroll:true});return}
+ const o=m.animate([{opacity:getComputedStyle(m).opacity},{opacity:0}],{duration:NAV.out,easing:'ease',fill:'forwards'});o.id='out';
+ swapT=setTimeout(()=>{show();$('.page .hero').animate([{opacity:0},{opacity:1}],{duration:NAV.art,easing:'ease',fill:'backwards'});rise(NAV.riseDelay)},NAV.out)};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;quick=!e.detail;if(a.classList.contains('next'))ending.el=quick?null:a;
+ if(a.hash==location.hash){e.preventDefault();route()}},true);
+/* scrolling on past the end opens the next page. It takes a fresh push after the scroll has come to rest, so momentum never does it. */
+{let sum=0,at=0,rest=false,t=0;
+ /* armed at the foot of the page, where scrolling down does nothing anyway. It swallows what is left of the push, so the new page starts at its top */
+ let q,armed=false;const eat=e=>{if(flight||swapT||e.deltaY>0)e.preventDefault();if(!flight&&!swapT&&e.deltaY<0)disarm();else hold()},disarm=()=>{armed=false;clearTimeout(q);removeEventListener('wheel',eat)},hold=()=>{clearTimeout(q);q=setTimeout(()=>flight||swapT?hold():disarm(),180)},absorb=()=>{if(!armed){armed=true;addEventListener('wheel',eat,{passive:false})}hold()};
+ addEventListener('wheel',e=>{const now=performance.now(),gap=now-at;at=now;const n=$('.next');if(!n||flight||swapT||reduce.matches||narrow.matches)return;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+ if(!end||e.deltaY<=0){sum=0;rest=false;n.querySelector('.push').style.transform='';return}if(!rest){if(gap<220)return;rest=true}absorb();sum+=e.deltaY;const bar=n.querySelector('.push');bar.style.transform=`scaleX(${Math.min(1,sum/NAV.push)})`;clearTimeout(t);
+ if(sum>=NAV.push){sum=0;rest=false;ending.el=n;location.hash=n.hash}else t=setTimeout(()=>{sum=0;bar.style.transform=''},420)},{passive:true})}
 /* typeface tabs: click, or arrow keys once focused */
 const pick=(b,focus)=>{document.querySelectorAll('.tb').forEach(x=>{const on=x==b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#sp-'+x.dataset.face).hidden=!on});if(focus)b.focus()};
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tb');if(!t)return;const l=[...document.querySelectorAll('.tb')],i=l.indexOf(t),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];if(n==null)return;e.preventDefault();pick(l[(n+l.length)%l.length],true)});
@@ -239,14 +292,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.im){iconMode=d.im;document.querySelectorAll('[data-im]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
  else if(d.icon){const s=paint(icons[d.icon]);iconMode=='copy'?copy(s,`${d.icon} icon`):save(new Blob([s],{type:'image/svg+xml'}),d.icon+'.svg')}
  else if(d.pair){const [x,y]=d.pair.split('|');$('#bgc').value=x;$('#fgc').value=y;check();$('.check').scrollIntoView({block:'nearest'})}
- else if(b.id=='menu')menu(!$('#side').classList.contains('open'),!e.detail);
- else if(b.id=='mode')theme(document.documentElement.dataset.theme!='dark')});
-const theme=k=>{document.documentElement.dataset.theme=k?'dark':'light';$('#mode').setAttribute('aria-checked',k);try{localStorage.finTheme=k?'dark':'light'}catch{}};
-let saved;try{saved=localStorage.finTheme}catch{}theme(saved=='dark');
+ else if(b.id=='menu')menu(!$('#side').classList.contains('open'),!e.detail);});
 addEventListener('hashchange',route);route();
 /* the brand's alternates only apply once Forma DJR itself has loaded */
 document.fonts.load('400 16px "forma-djr-text"').then(l=>document.documentElement.classList.toggle('forma',l.length>0)).catch(()=>{});
 /* web fonts can move a deep-linked section: line it up again unless the reader has already moved */
 let moved=false;for(const t of ['wheel','touchstart','keydown','pointerdown'])addEventListener(t,()=>moved=true,{once:true,passive:true});
-document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(!moved&&location.hash.includes('--'))document.getElementById(location.hash.slice(1))?.scrollIntoView()}));
+document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(!moved&&location.hash.includes('--'))place()}));
 }
