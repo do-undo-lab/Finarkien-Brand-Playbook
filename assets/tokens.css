@@ -1,0 +1,21 @@
+:root {
+  --data-beam: #E1FF76;
+  --infra-green: #132318;
+  --offlight: #FFFCF5;
+  --green-signal: #558944;
+  --stack-blue: #43737C;
+  --prompt-blue: #68ADEB;
+  --cloud-sync: #AED2FB;
+  --ambient-green: #ECF5C5;
+  --skylight: #DFECEF;
+  --grey: #8D8C83;
+  --burnpoint: #4D1D05;
+  --orange-flag: #ED6A42;
+  --low-alert: #F9AD82;
+  --font-title: "Forma DJR Banner", "forma-djr-banner", "forma-djr-deck", "Inter Tight", Arial, sans-serif;
+  --font-subtitle: "Forma DJR Deck", "forma-djr-deck", "Inter Tight", Arial, sans-serif;
+  --font-body: "Forma DJR Text", "forma-djr-text", "Inter Tight", Arial, sans-serif;
+  --font-label: "DM Mono", "dm-mono", ui-monospace, monospace;
+  /* Forma DJR alternates, as set on finarkein.com */
+  --font-features: "ss01", "ss02", "ss04", "ss06", "ss07", "ss08", "ss10";
+}
