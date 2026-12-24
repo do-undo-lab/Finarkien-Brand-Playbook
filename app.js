@@ -1,5 +1,5 @@
 {
-const {c:C,logos,shapes,icons,line,banner,bset,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const {c:C,logos,shapes,icons,line,banner,art,bset,dset,deck,bold,prompts,css,json,sizes}=BRAND,$=s=>document.querySelector(s),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const hex=Object.fromEntries(C.colors.map(x=>[x[0],'#'+x[1]])),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
@@ -25,47 +25,70 @@ const swatches=Object.entries(C.groups).map(([n,t])=>{const l=C.colors.filter(x=
 const values=table(['Colour','HEX','RGB','CMYK'],C.colors.map(([c,h,k])=>[`<span class="dot" style="background:#${h}"></span>${c}`,...forms(h,k).map(([f,v])=>val(v,`${c} ${f}`))])).replace('<table>','<table class="vals">');
 const opts=s=>C.colors.map(x=>`<option${x[0]==s?' selected':''}>${x[0]}</option>`).join('');
 const pairs=(o,mark)=>`<div class="pairs">${Object.entries(o).flatMap(([b,f])=>f.map(x=>`<button data-pair="${b}|${x}" title="${x} on ${b}" aria-label="Check ${x} on ${b}" style="background:${hex[b]};color:${hex[x]}">${shapes[mark]}</button>`)).join('')}</div>`;
-/* live type specimens: editable sample, large letter, full character set */
-const CH=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@!?₹$%#()'],BCH=CH.filter(c=>bset[c]).concat('*');
-const face=(name,cls,use,meta,sample,start,extra='')=>`<div class="face ${cls}"><div class="fhead"><h3>${name}</h3><p>${use}</p><dl>${meta.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>${cls=='banner'?`<div class="fline art-line" role="img" aria-label="${sample}, set in ${name}">${banner}</div>`:`<div class="fline" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Sample text in ${name}. Edit to try your own words.">${sample}</div>`}${extra}${start?`<div class="glyphs" aria-hidden="true"><div class="gbig"><b>${cls=='banner'?bset[start]:start}</b></div><div class="gset">${(cls=='banner'?BCH:CH).map(c=>`<span${c==start?' class="on"':''}>${cls=='banner'?bset[c]:c=='&'?'&amp;':c}</span>`).join('')}${cls=='banner'?'<i></i>'.repeat((72-BCH.length%72)%72):''}</div></div>`:''}</div>`;
-const faces=face('Forma DJR Banner','banner','Titles',[['Weight','Regular'],['Line height','1.1'],['Tracking','+10']],'Systems of Intelligence','G','<p class="fnote">Banner isn’t in the web font kit, so this specimen uses the playbook’s own outlines, which don’t include J, 7 or 8.</p>')
- +face('Forma DJR Deck','deck','Subtitles, and titles on screen',[['Weight','Regular'],['Line height','1.2'],['Tracking','+10']],'Powered by Finarkein','R')
- +face('Forma DJR Text','text','Body copy',[['Weights','Regular, Medium, Bold'],['Line height','1.4'],['Tracking','+10']],'Every institution deserves to see what’s coming.','a',`<div class="weights"><p>Regular<span>Start with consent, read the full picture forward, and answer first.</span></p><p>Medium<span style="font-weight:500">Start with consent, read the full picture forward, and answer first.</span></p></div>`)
- +face('DM Mono','mono','Labels, data, tags and captions',[['Weight','Medium'],['Line height','1.05–1.25'],['Tracking','0']],'HIGHEST INTENT / STEP 4','4');
+/* ---------- typography: everything here shows the rule it describes ---------- */
+const T=C.typeSystem,esc=c=>c=='&'?'&amp;':c;
+const smp={cap:'SOLUTIONS THAT DRIVE IMPACT',h1:`<span role="img" aria-label="Systems of Intelligence">${banner}</span>`,h2:`<span role="img" aria-label="Powered by Finarkein">${deck.sub}</span>`,body:T.body.map(x=>`<span>${x}</span>`).join('')};
+const hierarchy=`<div class="hier">${T.levels.map(([k,use,f,w,lh,tr])=>`<div class="lv ${k}"><div class="smp">${smp[k]}</div><i></i><div class="tag"><b>${use}</b><span>${f}</span><small>${w} · ${lh} · ${tr}</small></div></div>`).join('')}<p class="fnote">${T.note}</p></div>`;
+/* four panels choose a specimen; each specimen follows the playbook's own layout */
+const UP=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ@&!('],LOW=[...'abcdefghijklmnopqrstuvwxyz0123456789'],MO=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+const FACES=[
+ {k:'banner',n:'Forma DJR Banner',use:'H1, titles',aa:bset.G+bset.a,w:[['Regular',400]],d:'For titles. Drawn from the playbook’s outlines, which have no J, 7 or 8.'},
+ {k:'deck',n:'Forma DJR Deck',use:'H2, subtitles',aa:dset.R+dset.g,w:[['Regular',400]],d:'For subtitles. Drawn from the playbook’s outlines, which have no 7 or 8.'},
+ {k:'text',n:'Forma DJR Text',use:'Body copy',aa:'Qy',w:[['Regular',400],['Medium',500],['Bold',0]],d:'For body copy, in three weights.'},
+ {k:'mono',n:'DM Mono',use:'Captions, labels, data',aa:'04',w:[['Medium',500]],d:'For labels, data, tags and captions.'}];
+const glyphs=(l,n,k)=>`<div class="gl" style="--c:${n}">${l.map(c=>`<span>${k=='banner'?bset[c]||'':k=='deck'?dset[c]||'':esc(c)}</span>`).join('')}</div>`;
+const spec=(f,i)=>`<div class="spm ${f.k}" id="sp-${f.k}" role="tabpanel" aria-labelledby="tb-${f.k}"${i?' hidden':''}><div class="nm"><h3>${deck[f.k]?`<span role="img" aria-label="${f.n}">${deck.forma}${deck[f.k]}</span>`:f.k=='mono'?f.n:f.n.replace(/ (\w+)$/,'<br>$1')}</h3><p class="wt">${f.w.map(([a,b])=>b?`<span style="font-weight:${b}">${a}</span>`:`<span role="img" aria-label="${a}">${bold}</span>`).join('')}</p><p class="ds">${f.d}</p></div>${f.k=='mono'?glyphs(MO,12,f.k):glyphs(UP,6,f.k)+glyphs(LOW,12,f.k)}</div>`;
+const faces=`<div class="tabs" role="tablist" aria-label="Typefaces">${FACES.map((f,i)=>`<button class="tb ${f.k}" id="tb-${f.k}" role="tab" aria-selected="${!i}" aria-controls="sp-${f.k}" tabindex="${i?-1:0}" data-face="${f.k}"><span class="aa" aria-hidden="true">${f.aa}</span><span class="tn">${f.n}<small>${f.use}</small></span></button>`).join('')}</div>${FACES.map(spec).join('')}`;
+/* spacing diagrams: rules sit exactly one line height apart */
+const span=G2=>`<svg class="ar" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5h200" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>`;
+const trk=(cls,w,v)=>`<div class="trk ${cls}">${v=='0'?'':`<div><small>0</small><span style="letter-spacing:0">${w}</span></div>`}<div class="on"><small>${v}</small><span>${w}</span></div>${span()}</div>`;
+const lead2=(cls,l)=>`<div class="ldg ${cls}">${l.map(([v,t,z])=>`<div><small>${v}×</small><p style="font-size:${z};line-height:${v};--lh:${v}">${t}</p></div>`).join('')}</div>`;
+const spacing=cells(2,[
+ ['Forma DJR letterspacing','+10',trk('fm','Intelligence','+10'),T.tracking[0]],
+ ['Forma DJR line height','1.1–1.4',lead2('fm',[['1.1','Systems of<br>Intelligence','clamp(24px,2.5vw,34px)'],['1.4','Finance runs on decisions, and the best ones are made before the consequence arrives.','16px']]),T.leading[0]],
+ ['DM Mono letterspacing','0',trk('mn','INTENT 04','0'),T.tracking[1]],
+ ['DM Mono line height','1.05–1.25',lead2('mn',[['1.05','HIGHEST<br>INTENT','clamp(22px,2.4vw,34px)'],['1.25','STEP 4<br>JOURNEY 1<br>CONSENT GIVEN','14px']]),T.leading[1]]
+].map(([a,v,d,t])=>`<div class="dgm"><div class="dh"><h3>${a}</h3><b>${v}</b></div><div class="dv">${d}</div><p>${t}</p></div>`).join(''));
+const ALT=[['G','G with beard'],['R','R with curved leg'],['j','J with tail'],['I','I with serif'],['Q','Q with tail'],['a','a with tail'],['y','y with tail']];
+const alternates=`<div class="cells alts" style="--n:4">${ALT.map(([c,n])=>`<div><div class="pr" aria-hidden="true"><s>${c}</s><b>${c}</b></div><p>${n}</p></div>`).join('')}<button class="altc" data-copy='font-feature-settings: ${C.fontFeatures.replace(/"/g,'&quot;')};' data-name="font features"><span>Turn on all seven in CSS</span><code>${C.fontFeatures.replace(/"/g,'')}</code><em>${slot('copy')}Copy CSS</em></button></div><div class="lead off"><h3 class="lab">Leave off</h3><ul>${C.alternatesOff.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+const monoUse=cells(2,`<div class="use"><div class="uv"><span class="chip">HIGHEST INTENT</span><b>₹2,45,500</b><small>STEP 4 / JOURNEY 1</small></div><p><i class="mk y">${g.tick}</i>${T.mono[0]}</p></div><div class="use no"><div class="uv"><strong>Systems of Intelligence</strong><span>Most businesses don’t want to misuse data. They just lack the right frameworks.</span></div><p><i class="mk n">${shapes.cross}</i>${T.mono[1]}</p></div>`);
+const typeCss=`h1 { font: 400 1em/1.1 "Forma DJR Banner"; letter-spacing: .01em }\nh2 { font: 400 1em/1.2 "Forma DJR Deck"; letter-spacing: .01em }\np { font: 400 1em/1.4 "Forma DJR Text"; letter-spacing: .01em }\n.caption { font: 500 1em/1.25 "DM Mono"; letter-spacing: 0; text-transform: uppercase }`;
 const title=k=>k[0].toUpperCase()+k.slice(1).replace(/-/g,' ');
 /* ---------- pages ---------- */
 const P=[
-['Introduction','Finarkein brand guidelines','Logos, colours, type, shapes and rules for writing about and designing for Finarkein. Copy any value or download any file.',[
+['Introduction','Finarkein brand guidelines',`Finarkein is a privacy-first developer platform for building fast, secure and intelligent financial products. This guide holds the logos, colours, type and rules that keep it recognisable. Copy any value, download any file, or hand a page to your AI agent.`,[
  row('Purpose',`<p class="big">${C.mission}</p>`),
- row('Positioning',`<p class="big">${C.positioning}</p><p>${C.about}</p>`),
+ row('Positioning',`<p class="big">${C.positioning}</p><p class="mid">${C.about}</p>`),
  row('Core principle',`<p class="mid">${C.principle}</p>`),
  row('What, why and how',cols(C.what))]],
-['Messaging','Messaging','How Finarkein thinks and sounds, from its personality to the lines it won’t cross.',[
- row('How Finarkein sounds',`<p class="mid">Finarkein stays one question ahead. It starts with consent, reads the full picture forward, and answers first.</p>${cols(C.traits)}`),
+['Messaging','Messaging','Finarkein stays one question ahead. It starts with consent, reads the full picture forward, and answers first. Write the way it works: clear, specific, and backed by evidence.',[
+ row('Personality',cols(C.traits)),
  row('Point of view',cols(C.action)),
  row('Archetypes',cols(C.archetypes.map(([a,b,c])=>[a,`${b}. ${c}.`]))),
  row('Brand spectrum',`<p>Where the brand sits between each pair of qualities.</p><div class="spec">${C.spectrum.map(([a,b,n])=>`<div><span>${a}</span><ol aria-label="${n?`Position ${n} of 7`:'Not set in the playbook'}">${[1,2,3,4,5,6,7].map(i=>`<li${i==n?' class="on"':''}></li>`).join('')}</ol><span>${b}</span></div>`).join('')}</div>`)]],
-['Logo','Logo','Fragments brought together into a foundation. Always use these files; never redraw the mark.',[
+['Logo','Logo','The mark is a visual metaphor for what we do: bringing fragmented data together to create structured, actionable intelligence. Always use these files, and never redraw it.',[
  ...C.logoUse.map(([k,n,d])=>wide(n,{horizontal:'The default. Use it wherever the full name fits.',vertical:'For square and narrow spaces.',symbol:'Only when space is too tight for the name.',wordmark:'The name without the symbol.'}[k],logoSet(k,n.toLowerCase()+' logo'))),
  row('Clear space',`${rules(C.logoRules.slice(2,5))}${fig('clearspace','X is the height of the logotype. Keep X/2 clear on every side.')}`),
  row('Minimum size',table(['Version','Screen','Print'],C.minSizes)),
  wide('Misuse','Keep the logo as supplied. Don’t:',`<div class="lead">${rules(C.logoDont)}</div>${cells(1,fig('misuse1','Orientation, colour, distortion, scale, effects, wordmark, cropping and busy images')+fig('misuse2','Modified symbols, old versions, light backgrounds, crowding, hybrids, transparency and recolouring'))}`)]],
-['Colour','Colour','Data Beam and Infra Green lead. Everything else supports them. Click any value to copy it.',[
+['Colour','Colour','Colour is our visual mood. It brings personality, energy and consistency to every touchpoint. Data Beam and Infra Green lead, and everything else supports them. Click any value to copy it.',[
  wide('Palette','Four groups, each with its own role.',swatches),
  wide('Colour values','HEX and RGB for screens, CMYK for print.',values),
  wide('Pair checker','See the playbook’s ruling on any two colours, and how readable they are together.',`<div class="check"><form><label>Background<select id="bgc">${opts('Infra Green')}</select></label><label>Foreground<select id="fgc">${opts('Data Beam')}</select></label><p id="vd" role="status"></p></form><div id="pv"><b>One question ahead</b><span>Start with consent, read the full picture forward, and answer first.</span></div></div><div class="lead"><h3 class="lab">Approved pairs</h3><p>Select one to check it. Approved doesn’t always mean readable as text.</p>${pairs(C.pairsDo,'circle')}<h3 class="lab">Pairs to avoid</h3>${pairs(C.pairsDont,'cross')}</div>`),
  row('Usage rules',rules(C.colorRules)),
  row('CSS tokens',`<div class="rowb"><button class="btn" data-text="css">${slot('copy')}Copy CSS</button><button class="btn" data-text="json">${slot('copy')}Copy JSON</button></div><pre>${css}</pre>`)]],
-['Typography','Typography','Forma DJR carries the voice. DM Mono labels the data.',[
- row('Hierarchy',table(['Typeface','Use','Weights','Line height','Tracking'],C.type)),
- wide('Typefaces','Three cuts of Forma DJR, and one monospace. Click a sample line to type your own words.',faces),
- row('Rules',rules(C.typeRules)),
- row('Alternates',`<p>Forma DJR has alternate letterforms. Finarkein uses some and leaves the rest off.</p>${cols([['Turn on',C.alternatesOn.join('<br>')],['Leave off',C.alternatesOff.join('<br>')]])}<div class="rowb"><button class="btn" data-copy='font-feature-settings: ${C.fontFeatures.replace(/"/g,'&quot;')};' data-name="font features">${slot('copy')}Copy CSS for alternates</button></div>`)]],
-['Shapes','Shapes and layers','Four forms drawn from the mark, and three layers that move from what is seen to what it means.',[
+['Typography','Typography','Type is our brand’s voice: expressive, clear and recognisable. Forma DJR carries the words, and DM Mono labels the data.',[
+ wide('Typefaces','Three cuts of Forma DJR, and one monospace. Choose one to see it in full.',faces),
+ wide('Hierarchy',T.intro,hierarchy),
+ wide('Spacing','Letterspacing and line height, for both families.',spacing),
+ wide('Alternates','Forma DJR has alternate letterforms. Finarkein uses these seven. The standard letter is on the left, and ours is on the right.',alternates),
+ wide('Using DM Mono','It draws attention to small facts, so keep it small.',monoUse),
+ row('Fonts and code',`<p class="mid">Forma DJR is licensed through Adobe Fonts. Don’t share the font files; each user needs their own licence. DM Mono is free on Google Fonts.</p><div class="rowb"><button class="btn" data-text="type">${slot('copy')}Copy type styles</button></div><pre>${typeCss}</pre>`)]],
+['Shapes','Shapes and layers','Every asset is built from four forms drawn from the mark. They work across three layers that move from what is seen to what it means. Move over the picture above to see it happen.',[
  wide('Four shapes','Each shape has one job.',cells(4,C.shapes.map(([k,n,m])=>`<div class="asset"><div class="stage tall">${shapes[k]}</div><p>${n}<small>${m}</small></p><div class="acts">${act('cshape',k,'copy','SVG',`Copy ${n} as SVG`)}${act('dshape',k,'down','SVG',`Download ${n} as SVG`)}</div></div>`).join(''))),
  row('Shape rules',rules(C.shapeRules)),
- row('Three-layer model',`<p class="mid">${C.layerText}</p>${cols(C.layers)}${fig('three-layers','Surface, information and reveal')}`)]],
-['Illustration','Illustration','Two styles: images redrawn in brand shapes, and line drawings of familiar objects.',[
+ wide('Three-layer model',C.layerText,`<div class="split">${fig('three-layers','Surface, information and reveal')}<div class="steps">${C.layers.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div>`)]],
+['Illustration','Illustration','We illustrate in two ways. Photos and video are redrawn in brand shapes, so they read as data. Line drawings explain financial ideas with one familiar object.',[
  wide('Shape illustrations',C.illustration.about,cells(3,[['sample-source.webp','The source photo'],['sample-positive.png','Positive set'],['sample-negative.png','Negative set']].map(([f,t])=>fig('illustrations/'+f,t)).join(''))),
  wide('Illustration Maker','Drop in a photo or video, adjust it, then export. Your files stay on your computer. Made by KrAryan at do/undo.',`<iframe src="illustration-maker/index.html" title="Finarkein Illustration Maker" allow="fullscreen" loading="lazy"></iframe><div class="lead"><a class="btn" href="illustration-maker/index.html" target="_blank">${slot('out')}Open full screen</a></div>`),
  row('On-brand settings',table(C.illustration.settings[0],C.illustration.settings.slice(1).map(r=>r.map(v=>v.replace(/#[0-9A-F]{6}/,m=>`<button class="hexb" data-copy="${m}" data-name="${m}"><span class="dot" style="background:${m}"></span>${m}</button>`))))),
@@ -73,18 +96,18 @@ const P=[
  wide('Line illustrations',C.lineArt.about,cells(3,C.lineArt.items.map(k=>`<div class="asset"><div class="art"><img src="assets/line-art/${k}.svg" width="880" height="500" loading="lazy" alt=""></div><p>${title(k)}</p><div class="acts">${act('cline',k,'copy','SVG',`Copy ${title(k)} as SVG`)}${act('dline',k,'down','SVG',`Download ${title(k)} as SVG`)}</div></div>`).join(''))),
  row('Line rules',rules(C.lineArt.rules)),
  row('Export formats',table(['Use','Format'],C.illustration.exports))]],
-['Icons','Icons','Small outlines, each held in a brand shape.',[
+['Icons','Icons','Small visuals, big clarity. Icons make information intuitive and easy to navigate. Each is a simple outline, held in a brand shape.',[
  wide('Icon set','Click an icon to use it. The playbook doesn’t name its icons, so these names are descriptive.',`<div class="lead"><div class="seg" role="group" aria-label="When I click an icon">${[['copy','Copy SVG'],['save','Download SVG']].map(([k,l],i)=>`<button data-im="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div></div><div class="cells icons">${C.icons.map(k=>`<button class="ico" data-icon="${k}">${icons[k]}<span>${k}</span></button>`).join('')}</div>`),
  row('Icon rules',rules(C.iconRules))]],
-['In use','In use','The system applied to profiles, partner lockups and event material.',[
+['In use','In use','How the system looks once it leaves this guide: on a company profile, beside a partner’s logo, and at an event.',[
  wide('Profiles','The symbol works alone here because the name sits beside it.',cells(1,fig('profile','Browser tab and company profile'))),
  wide('Partner lockups',C.logoRules[5],cells(1,fig('cobrand','Horizontal and stacked co-branding'))),
  wide('Co-branded event','Every partner logo gets equal weight.',cells(1,fig('nexus','Nexus and Columbia Engineering invitation')))]],
-['AI guidelines','AI guidelines','Give your agent the whole brand in one paste, or just the page it needs.',[
+['AI guidelines','AI guidelines','Your AI agent can work on-brand from its first draft. Give it the whole brand in one paste, or just the page it needs.',[
  row('Full brand prompt',`<p class="mid">Paste this at the start of a chat, or save it as project instructions. Attach the asset files when the work needs a logo, icon or shape.</p><div class="rowb">${slant('Copy full prompt','copy','data-prompt="ai-guidelines"')}<button class="btn" data-text="save">${slot('down')}Download as Markdown</button></div><pre>${prompts['ai-guidelines'].replace(/</g,'&lt;')}</pre>`),
  row('Single topics',`<p>A shorter prompt keeps the agent focused on one job.</p><div class="rowb">${['introduction','messaging','logo','color','typography','shapes','illustration','icons'].map(k=>`<button class="btn" data-prompt="${k}">${slot('copy')}${k=='color'?'Colour':title(k)}</button>`).join('')}</div>`),
  row('Playbook questions',`<p>Points in the 2026 playbook that need a decision from the brand team, and what this guide does until then.</p><dl class="qs">${C.questions.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl>`)]],
-['Exports','Exports','Everything in one place.',[
+['Exports','Exports','Everything in one place: logos, icons, shapes, illustrations, colour tokens and prompts.',[
  row('All assets',`<p class="mid">Logos, icons, shapes, illustrations, colour tokens and prompts in one file.</p><div class="rowb">${slant('Download ZIP','down','href="finarkein-brand-assets.zip" download','a')}<a class="btn" href="llms.txt" target="_blank">${slot('out')}Open text version</a></div>`),
  row('What’s inside',`${table(['Folder or file','Contents'],[['assets/logos','Four versions in two colours, as SVG and PNG'],['assets/shapes','Circle, cross, triangle and squircle, as SVG'],['assets/icons','24 icons, as SVG'],['assets/line-art','Six line illustrations, as SVG'],['assets/illustrations','Sample shape illustrations in both colour sets'],['assets/prompts','A Markdown prompt for each topic'],['assets/tokens.css, tokens.json','Colours and font names for code'],['llms.txt','The whole guide as plain text']])}<p>Forma DJR isn’t included because it is licensed through Adobe Fonts.</p>`)]]
 ].map(([n,t,d,s])=>({n,t,d,s,id:n=='Colour'?'color':slug(n)}));
@@ -108,67 +131,103 @@ const check=()=>{const b=$('#bgc'),f=$('#fgc');if(!b)return;const r=ratio(hex[b.
  $('#pv').style.cssText=`background:${hex[b.value]};color:${hex[f.value]}`;
  document.querySelectorAll('[data-pair]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pair==b.value+'|'+f.value));
  $('#vd').innerHTML=`<b>${b.value==f.value?'Same colour':y?'Approved in the playbook':n?'Avoid: ruled out in the playbook':'Not covered by the playbook'}</b><br>Contrast ${(Math.floor(r*100)/100).toFixed(2)}:1. ${r>=4.5?'Readable at any text size.':r>=3?'Large text only.':'Too low for text.'}`};
-/* page art: each page has its own figure, set in brand shapes. Crosses are unresolved, circles are in focus.
-   A spring carries the pointer's focus across it, and drawing stops as soon as it settles. */
+/* ─────────────────────────────────────────────────────────
+ * ARTWORK TRAIL STORYBOARD
+ *
+ * Each page opens on a pale image made of crosses. The pointer leaves a
+ * ragged trail across it, and every touched cell runs this on its own
+ * clock (ms after touch). It tells the playbook's three-layer model.
+ *
+ *    0ms   surface       cross shrinks away
+ *  150ms   information   small green dot appears
+ *  600ms   reveal        dot opens into a Data Beam circle
+ * 2300ms   the circle closes
+ * 2550ms   surface       cross settles back
+ * ───────────────────────────────────────────────────────── */
+const TRAIL={
+ information:150,  // green dot appears
+ reveal:600,       // circle opens
+ close:2300,       // circle closes
+ rest:2550,        // cross returns, cell goes idle
+ jitter:900,       // each cell runs up to this much later, so the trail blooms unevenly
+ radius:6.2,       // reach of the pointer, in cells
+ speed:15,         // how quickly a cell eases to its next size
+ assemble:750};    // introduction only: cells arrive over this long
+const GRID={w:116,h:62};
+/* pages without an image draw a simple figure instead */
 const figure={
- introduction:(c,W,H)=>{c.moveTo(W*.1,H);c.lineTo(W,H*.04);c.lineTo(W,H)},
- messaging:(c,W,H)=>{c.moveTo(0,H);c.bezierCurveTo(W*.18,H*.9,W*.2,H*.28,W*.34,H*.3);c.bezierCurveTo(W*.44,H*.32,W*.44,H*.72,W*.54,H*.66);c.bezierCurveTo(W*.64,H*.6,W*.66,H*.08,W*.78,H*.1);c.bezierCurveTo(W*.9,H*.12,W*.92,H*.7,W,H*.8);c.lineTo(W,H)},
- logo:(c,W,H)=>{for(const [x,t] of [[.2,.62],[.48,.36],[.76,.1]]){c.moveTo(W*x,H);c.lineTo(W*x,H*t+W*.11);c.arc(W*(x+.11),H*t+W*.11,W*.11,Math.PI,0);c.lineTo(W*(x+.22),H);c.closePath()}},
- color:(c,W,H)=>{const q=H*.33;for(const [x,y] of [[W-q*3.5,H-q*1.02],[W-q*2.3,H*.4],[W-q*1.1,H-q*1.02]]){c.moveTo(x+q,y);c.arc(x,y,q,0,7)}},
- typography:(c,W,H)=>{c.text='Aa'},
- shapes:(c,W,H)=>{c.set=['cross','circle']},
- illustration:(c,W,H)=>{const x=W-H*.5,q=H*.36;c.rect(x-q,H*.08,q*2,H*.09);c.moveTo(x-q*.8,H*.21);c.lineTo(x+q*.8,H*.21);c.lineTo(x+q*.07,H*.54);c.lineTo(x+q*.8,H*.87);c.lineTo(x-q*.8,H*.87);c.lineTo(x-q*.07,H*.54);c.closePath();c.rect(x-q,H*.91,q*2,H*.09)},
- icons:(c,W,H)=>{c.set=['squircle','triangle']},
- 'in-use':(c,W,H)=>{c.rect(W*.22,H*.46,W*.42,H*.54);c.rect(W*.67,H*.12,W*.27,H*.88)},
- 'ai-guidelines':(c,W,H)=>{for(const o of [W-H*2.0,W-H*.95]){const m=H*.52,t=H*.075,q=H*.86;c.moveTo(o,m-t);c.lineTo(o+q*.72,m-t);c.lineTo(o+q*.4,m-H*.4);c.lineTo(o+q*.62,m-H*.4);c.lineTo(o+q,m);c.lineTo(o+q*.62,m+H*.4);c.lineTo(o+q*.4,m+H*.4);c.lineTo(o+q*.72,m+t);c.lineTo(o,m+t);c.closePath()}},
- exports:(c,W,H)=>{const x=W-H*.62,t=H*.075;c.moveTo(x-t,H*.06);c.lineTo(x+t,H*.06);c.lineTo(x+t,H*.5);c.lineTo(x+H*.3,H*.28);c.lineTo(x+H*.3,H*.46);c.lineTo(x,H*.74);c.lineTo(x-H*.3,H*.46);c.lineTo(x-H*.3,H*.28);c.lineTo(x-t,H*.5);c.closePath();c.rect(x-H*.45,H*.84,H*.9,H*.13)}};
-const field=(cv,id)=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(shapes[k].match(/ d="([^"]+)"/)[1]),cross=pt('cross'),circle=pt('circle'),host=cv.closest('.hero'),k=Math.PI*2;
- let w=0,h=0,G=12,cells=[],raf=0,last=0,seen=true,grow=reduce.matches||id!='introduction'?1:0,fx={x:0,v:0},fy={x:0,v:0},on={x:0,v:0},to=null;
- const step=(o,t,dt,s=130,d=22)=>{o.v+=((t-o.x)*s-o.v*d)*dt;o.x+=o.v*dt};
- const plan=()=>{const W=Math.ceil(w/G),H=Math.ceil(h/G),m=document.createElement('canvas'),q=4;m.width=W*q;m.height=H*q;const c=m.getContext('2d',{willReadFrequently:true}),p=new Path2D;p.set=p.text=null;figure[id](p,W*q,H*q);
-  if(p.text){c.font=`500 ${H*q*1.05}px "forma-djr-deck","Inter Tight",Arial`;c.textAlign='right';c.fillText(p.text,W*q*.98,H*q*.92)}
-  else if(p.set){const z=Math.min(H*q*.9,W*q*.46);p.set.forEach((n,i)=>{c.save();c.translate(W*q-z*(2-i)*1.06,H*q-z*1.05);c.scale(z/S,z/S);c.fill(pt(n));c.restore()})}
-  else c.fill(p);
-  const d=c.getImageData(0,0,W*q,H*q).data;cells=[];
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){let a=0;for(let v=0;v<q;v++)for(let u=0;u<q;u++)a+=d[((j*q+v)*W*q+i*q+u)*4+3];a/=q*q*255;if(a<.3)continue;
-   const n=Math.sin(i*.15+Math.sin(j*.26+i*.04)*1.3+.6)+Math.sin(j*.24+Math.sin(i*.12)*1.7+1.2)*.85;cells.push([(i+.5)*G,(j+.5)*G,n>.42?0:n>.12?1:2,Math.min(1,(H-j)/3.5+.15),i/W])}};
- const draw=()=>{const q=devicePixelRatio||1,css=getComputedStyle(document.documentElement),col=['--art-a','--art-b','--art-c'].map(v=>css.getPropertyValue(v).trim()),ink=css.getPropertyValue('--ink').trim(),z=G*.78/S,R=Math.min(150,w*.24);x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);
-  const put=(p,i,j,s,c,a)=>{if(s<.03)return;x.save();x.globalAlpha=a;x.fillStyle=c;x.translate(i,j);x.scale(s*z,s*z);x.translate(-S/2,-S/2);x.fill(p);x.restore()};
-  for(const [i,j,b,a,e] of cells){const u=Math.min(1,Math.max(0,grow*1.7-e*.7)),n=on.x<.01?0:Math.max(0,1-Math.hypot(i-fx.x,j-fy.x)/R)*on.x,f=Math.min(1,n*2.2);put(b==2?cross:circle,i,j,u*(1-f),col[b],a);put(circle,i,j,u*f,ink,a)}};
- const tick=t=>{raf=0;const dt=Math.min(.032,(t-(last||t-16))/1000);last=t;if(to){step(fx,to[0],dt);step(fy,to[1],dt)}step(on,to?1:0,dt);on.x=Math.max(0,on.x);grow=Math.min(1,grow+dt/.7);draw();
-  const far=to&&(Math.hypot(fx.x-to[0],fy.x-to[1])>.5||Math.hypot(fx.v,fy.v)>4);if(grow<1||far||Math.abs(on.x-(to?1:0))>.01||Math.abs(on.v)>.05)wake();else last=0};
+ typography:(c,W,H)=>{c.font=`500 ${H*.88}px "forma-djr-deck","Inter Tight",Arial`;c.textAlign='right';c.fillText('Aa',W*.9,H*.86)},
+ 'ai-guidelines':(c,W,H)=>{for(const o of [W*.3,W*.62]){const q=H*.62,m=H*.5,t=H*.055;c.moveTo(o,m-t);c.lineTo(o+q*.72,m-t);c.lineTo(o+q*.4,m-H*.32);c.lineTo(o+q*.62,m-H*.32);c.lineTo(o+q,m);c.lineTo(o+q*.62,m+H*.32);c.lineTo(o+q*.4,m+H*.32);c.lineTo(o+q*.72,m+t);c.lineTo(o,m+t);c.closePath()}c.fill()},
+ exports:(c,W,H)=>{const x=W*.66,t=H*.06;c.moveTo(x-t,H*.12);c.lineTo(x+t,H*.12);c.lineTo(x+t,H*.46);c.lineTo(x+H*.25,H*.28);c.lineTo(x+H*.25,H*.43);c.lineTo(x,H*.68);c.lineTo(x-H*.25,H*.43);c.lineTo(x-H*.25,H*.28);c.lineTo(x-t,H*.46);c.closePath();c.rect(x-H*.4,H*.78,H*.8,H*.1);c.fill()}};
+const tones=id=>{if(art[id])return Float32Array.from(art[id],v=>parseInt(v,16)/15);const q=6,m=document.createElement('canvas');m.width=GRID.w*q;m.height=GRID.h*q;const c=m.getContext('2d',{willReadFrequently:true});c.beginPath();figure[id](c,m.width,m.height);const d=c.getImageData(0,0,m.width,m.height).data;return Float32Array.from({length:GRID.w*GRID.h},(_,n)=>{const X=n%GRID.w,Y=n/GRID.w|0;let a=0;for(let v=0;v<q;v++)for(let u=0;u<q;u++)a+=d[((Y*q+v)*m.width+X*q+u)*4+3];return a/(q*q*255)*(.5+.35*Math.sin(X*.21+Math.sin(Y*.3)*1.4))})};
+const rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const field=(cv,id,opt={})=>{const x=cv.getContext('2d'),S=242,pt=k=>new Path2D(shapes[k].match(/ d="([^"]+)"/)[1]),cross=pt('cross'),circle=pt('circle'),host=opt.host||cv.closest('.hero');
+ let w=0,h=0,G=9,C0=0,R0=0,cols=0,rows=0,tone=tones(id),born=opt.assemble&&!reduce.matches?performance.now():0,raf=0,last=0,seen=true,prev=null,pal;
+ let sum=0,mid=0;tone.forEach((t,n)=>{sum+=t;mid+=t*(n%GRID.w)});mid/=sum||1; // the picture's centre, kept in view on narrow screens
+ const live=new Map; // cell index -> {t: touched at, s: current size}
+ const read=()=>{const c=getComputedStyle(document.documentElement),v=k=>c.getPropertyValue(k).trim();pal={pale:v('--pale'),line:v('--art-c'),info:v('--node'),beam:v('--art-a'),deep:v('--art-b')}};
+ const T=(i,j)=>{const X=i+C0,Y=j+R0;return X<0||Y<0||X>=GRID.w||Y>=GRID.h?0:tone[Y*GRID.w+X]};
+ const base=t=>t<.07?0:.32+.74*t;
+ const put=(p,i,j,k,c)=>{if(k<.04)return;const z=k*G/S;x.save();x.fillStyle=c;x.translate((i+.5)*G,(j+.5)*G);x.scale(z,z);x.translate(-S/2,-S/2);x.fill(p);x.restore()};
+ const shade=t=>t>.56?pal.line:pal.pale;
+ const wipe=(i,j)=>x.clearRect(i*G-.6,j*G-.6,G+1.2,G+1.2);
+ const full=now=>{const q=devicePixelRatio||1;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=j*cols+i;if(live.has(n))continue;const u=born?Math.min(1,Math.max(0,((now-born)-rnd(n)*TRAIL.assemble*.65)/(TRAIL.assemble*.35))):1;put(cross,i,j,base(T(i,j))*u*(2-u),shade(T(i,j)))}};
+ const cell=(n,o,now,dt)=>{const i=n%cols,j=n/cols|0,a=now-o.t-rnd(n+7)*TRAIL.jitter*Math.min(1,Math.max(0,(now-o.t)/TRAIL.reveal)),b=base(T(i,j));let to,p,c;
+  if(a<TRAIL.information){to=0;p=cross;c=shade(T(i,j))}else if(a<TRAIL.reveal){to=.34;p=circle;c=pal.info}else if(a<TRAIL.close){to=.62+.34*T(i,j);p=circle;c=rnd(n)>.8?pal.deep:pal.beam}else if(a<TRAIL.rest){to=0;p=circle;c=pal.beam}else{to=b;p=cross;c=shade(T(i,j));if(o.s>b*.97){live.delete(n);wipe(i,j);put(cross,i,j,b,c);return}}
+  o.s+=(to-o.s)*Math.min(1,dt*TRAIL.speed);wipe(i,j);put(p,i,j,o.s,c)};
+ const tick=now=>{raf=0;const dt=Math.min(.04,(now-(last||now-16))/1000);last=now;if(born){full(now);if(now-born>TRAIL.assemble)born=0}live.forEach((o,n)=>cell(n,o,now,dt));if(born||live.size)wake();else last=0};
  const wake=()=>{if(!raf&&seen&&w)raf=requestAnimationFrame(tick)};
- const ro=new ResizeObserver(()=>{w=cv.clientWidth;h=cv.clientHeight;if(!w)return;const q=devicePixelRatio||1;G=w<500?10:12;cv.width=w*q;cv.height=h*q;plan();draw();if(grow<1)wake()});ro.observe(cv);
- if(id=='typography')document.fonts.load('500 40px "forma-djr-deck"').then(()=>{if(w&&seen){plan();draw()}}).catch(()=>{});
- const io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake();else{cancelAnimationFrame(raf);raf=0}});io.observe(cv);
- const mo=new MutationObserver(()=>draw());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- host.onpointermove=e=>{if(e.pointerType!='mouse'||reduce.matches)return;const r=cv.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];if(!to&&on.x<.02){fx.x=p[0];fy.x=p[1];fx.v=fy.v=0}to=p;wake()};host.onpointerleave=()=>{to=null;wake()};
- return()=>{cancelAnimationFrame(raf);seen=false;ro.disconnect();io.disconnect();mo.disconnect()}};
+ const touch=(px,py)=>{const now=performance.now(),r=TRAIL.radius*(opt.reach||1),ci=px/G,cj=py/G;for(let j=Math.max(0,cj-r|0);j<=Math.min(rows-1,cj+r);j++)for(let i=Math.max(0,ci-r|0);i<=Math.min(cols-1,ci+r);i++){const n=j*cols+i;if(T(i,j)<.07)continue;const d=Math.hypot(i+.5-ci,j+.5-cj)/r,edge=.55+.3*Math.sin(i*.55+Math.sin(j*.6)*1.6)+.3*rnd(n);if(d>edge)continue;const o=live.get(n);
+   if(!o)live.set(n,{t:now,s:base(T(i,j))});else if(now-o.t>TRAIL.close)o.t=now-TRAIL.information;else if(now-o.t>TRAIL.reveal+TRAIL.jitter)o.t=now-TRAIL.reveal-TRAIL.jitter}wake()};
+ const size=()=>{w=cv.clientWidth;h=cv.clientHeight;if(!w)return;const q=devicePixelRatio||1;G=opt.cell||(w<520?5.6:Math.max(8,w/GRID.w));cols=Math.ceil(w/G);rows=Math.ceil(h/G);C0=opt.cell||w<520?Math.max(0,Math.min(GRID.w-cols,Math.round(opt.cx?opt.cx-cols/2:mid-cols*.62))):0;R0=GRID.h-rows-(opt.lift||0);cv.width=w*q;cv.height=h*q;live.clear();read();full(performance.now());if(born)wake()};
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ if(id=='typography')document.fonts.load('500 40px "forma-djr-deck"').then(()=>{if(w){tone=tones(id);live.clear();full(performance.now())}}).catch(()=>{});
+ const io=new IntersectionObserver(([e])=>{seen=e.isIntersecting;last=0;if(seen)wake();else{cancelAnimationFrame(raf);raf=0;if(live.size){live.clear();full(performance.now())}}});io.observe(cv);
+ const mo=new MutationObserver(()=>{read();full(performance.now())});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ const at=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ const move=e=>{if(reduce.matches||e.pointerType!='mouse')return;const c=at(e),f=prev||c,n=Math.max(1,Math.ceil(Math.hypot(c[0]-f[0],c[1]-f[1])/(G*3)));for(let k=1;k<=n;k++)touch(f[0]+(c[0]-f[0])*k/n,f[1]+(c[1]-f[1])*k/n);prev=c},out=()=>prev=null,tap=e=>{if(!reduce.matches&&e.pointerType!='mouse')touch(...at(e))};
+ host.addEventListener('pointermove',move);host.addEventListener('pointerleave',out);host.addEventListener('pointerdown',tap);
+ return()=>{cancelAnimationFrame(raf);seen=false;ro.disconnect();io.disconnect();mo.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',out);host.removeEventListener('pointerdown',tap)}};
+/* ---------- cover panels: one per page, used on the introduction and as "More sections" ---------- */
+const cover={
+ messaging:`<div class="cv-msg"><canvas data-field="messaging" aria-hidden="true"></canvas><b>We are <span class="br">Decisive</span></b></div>`,
+ logo:`<div class="cv-logo">${logos.horizontal}</div>`,
+ color:`<div class="cv-col">${['E1FF76','132318','FFFCF5','43737C','558944','68ADEB','ED6A42','F9AD82','4D1D05','DFECEF'].map(c=>`<i style="background:#${c}"></i>`).join('')}</div>`,
+ typography:`<div class="cv-type"><span class="x2">${deck.forma}</span><span>${bset.G}</span><span>${dset.R}</span><span>${bset.a}</span><span>${dset.g}</span><span class="mn">04</span><span>${bset.y}</span><span class="x2 mn">DM Mono</span><span>${bset.Q}</span><span>${dset['&']}</span></div>`,
+ shapes:`<div class="cv-shp">${['circle','cross','triangle','squircle'].map(k=>shapes[k]).join('')}</div>`,
+ illustration:`<div class="cv-ill"><img src="assets/line-art/institutional-banking.svg" width="880" height="500" loading="lazy" alt=""></div>`,
+ icons:`<div class="cv-ico">${['lock','strategy','expand','bank','target','link','idea','telescope'].map(k=>icons[k]).join('')}</div>`,
+ 'in-use':`<div class="cv-use">${img('images/nexus.webp','')}</div>`,
+ 'ai-guidelines':`<div class="cv-ai"><p># Finarkein brand context</p><p>Follow these rules when you write or design for Finarkein.</p><p>## Voice<br>- Anticipatory<br>- Decisive<br>- Evidence-led</p></div>`,
+ exports:`<div class="cv-exp">${['SVG','PNG','CSS','JSON','MD','ZIP'].map(k=>`<span>${k}</span>`).join('')}</div>`};
+const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><div class="cvp">${cover[x.id]}</div><span class="pill">${x.n}${slot('chev')}</span></a>`).join('')}</div>`;
 const menu=(on,key)=>{const e=$('#side'),m=$('#menu');if(!narrow.matches)on=false;e.classList.toggle('now',!!key);e.classList.toggle('open',on);e.inert=narrow.matches&&!on;$('#main').inert=on;document.body.classList.toggle('locked',on);m.setAttribute('aria-expanded',on);m.textContent=on?'Close':'Menu'};
 narrow.addEventListener('change',()=>menu(false,true));
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#side').classList.contains('open')){menu(false,true);$('#menu').focus()}});
 $('#nav').innerHTML=P.map(x=>`<a href="#${x.id}">${x.n}${x.s.length>1?slot('chev'):''}</a><div hidden>${x.s.map(({t})=>`<a href="#${x.id}--${slug(t)}">${t}</a>`).join('')}</div>`).join('');
 /* mark the section being read */
-let ticking=false;const spy=()=>{ticking=false;const ss=[...document.querySelectorAll('#main section')],end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let at=ss.filter(x=>x.getBoundingClientRect().top<innerHeight*.35).pop();if(end&&scrollY>0)at=ss.at(-1);document.querySelectorAll('#nav div a').forEach(a=>{const on=!!at&&a.hash=='#'+at.id;a.classList.toggle('here',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')})};
+let ticking=false;const spy=()=>{ticking=false;const ss=[...document.querySelectorAll('#main section[id]')],end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let at=ss.filter(x=>x.getBoundingClientRect().top<innerHeight*.35).pop();if(end&&scrollY>0)at=ss.at(-1);document.querySelectorAll('#nav div a').forEach(a=>{const on=!!at&&a.hash=='#'+at.id;a.classList.toggle('here',on);on?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')})};
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(spy)}},{passive:true});
 let cur;
 /* page changes are instant on purpose: this is a reference people move through constantly */
 const route=()=>{const h=location.hash.slice(1),sec=h.includes('--')?h:null,p=P.find(x=>x.id==(sec?h.split('--')[0]:h))||P[0],first=!cur;
  menu(false,first);
- if(p!==cur){cur=p;stop?.();stop=null;const i=P.indexOf(p),nx=P[i+1]||P[0],pk=prompts[p.id]?p.id:'ai-guidelines';
- $('#main').innerHTML=`<div class="col"><div class="hero"><div class="ttl"><h1>${p.t}</h1><p>${p.d}</p></div><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button><canvas aria-hidden="true"></canvas></div>${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}<a class="next" href="#${nx.id}"><span>${nx.t}</span>${slot('chev')}</a></div>`;
- document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json])').forEach(x=>x.dataset.ok='Copied');
+ if(p!==cur){cur=p;stop?.();stop=null;const i=P.indexOf(p),pk=prompts[p.id]?p.id:'ai-guidelines';
+ const more=[P[i+1]||P[1],P[i+2]||P[i+1]&&P[1]||P[2]];
+ $('#main').innerHTML=`<div class="col"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}${i?`<section class="wide more"><header><h2>More sections</h2></header>${covers(more)}</section>`:''}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div><a class="sign" href="#introduction" aria-label="Back to the introduction">${logos.horizontal}</a></footer></div>`;
+ document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
  [...$('#nav').children].forEach((e,n)=>{if(n%2)e.hidden=(n-1)/2!=i;else n/2==i?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
- document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines';stop=field($('canvas'),p.id);iconMode='copy';check();if(!first)$('#main').focus({preventScroll:true})}
+ document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines';{const st=[field($('.hero canvas'),p.id,{assemble:!i&&first})];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f())}iconMode='copy';check();if(!first)$('#main').focus({preventScroll:true})}
  if(sec)document.getElementById(sec)?.scrollIntoView();else scrollTo(0,0);spy()};
-/* hover or tap a character to see it large */
-const glyph=e=>{const s=e.target.closest?.('.gset span');if(!s||s.classList.contains('on'))return;const f=s.closest('.glyphs');f.querySelector('.on')?.classList.remove('on');s.classList.add('on');f.querySelector('b').innerHTML=s.innerHTML};
-document.addEventListener('pointerover',glyph);document.addEventListener('click',glyph);
+/* typeface tabs: click, or arrow keys once focused */
+const pick=(b,focus)=>{document.querySelectorAll('.tb').forEach(x=>{const on=x==b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#sp-'+x.dataset.face).hidden=!on});if(focus)b.focus()};
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.tb');if(!t)return;const l=[...document.querySelectorAll('.tb')],i=l.indexOf(t),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];if(n==null)return;e.preventDefault();pick(l[(n+l.length)%l.length],true)});
 document.addEventListener('change',e=>{if(e.target.matches('select'))check()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;from=b;byKey=!e.detail;
- if(d.copy)copy(d.copy,d.name);
+ if(d.face)pick(b);
+ else if(d.copy)copy(d.copy,d.name);
  else if(d.prompt)copy(prompts[d.prompt],d.prompt=='ai-guidelines'?'the full brand prompt':`${d.prompt=='color'?'colour':d.prompt} as a prompt`);
- else if(d.text=='css')copy(css,'CSS tokens');else if(d.text=='json')copy(json,'JSON tokens');else if(d.text=='save')save(prompts['ai-guidelines'],'finarkein-brand.md');
+ else if(d.text=='css')copy(css,'CSS tokens');else if(d.text=='type')copy(typeCss,'type styles');else if(d.text=='json')copy(json,'JSON tokens');else if(d.text=='save')save(prompts['ai-guidelines'],'finarkein-brand.md');
  else if(d.csvg)copy(logo(d.csvg)[0],'logo SVG');
  else if(d.dsvg){const [s,n]=logo(d.dsvg);save(new Blob([s],{type:'image/svg+xml'}),n+'.svg')}
  else if(d.dpng){const [s,n]=logo(d.dpng);save(await png(s),n+'.png')}

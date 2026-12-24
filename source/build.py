@@ -52,13 +52,15 @@ for k,v in logos.items():
 # playbook crops
 # Forma DJR Banner sample: the playbook's own title on page 37, as outlines
 pg={}
-def outline(n,font,text):
+def outline(n,font,text,only=None):
     if n not in pg:pg[n]=(D[n-1].get_text('dict'),D[n-1].get_svg_image(text_as_path=True))
     t,sv=pg[n];sp=next(s for b in t['blocks'] for l in b.get('lines',[]) for s in l['spans'] if font in s['font'] and (s['text'].strip()==text if len(text)==1 else text in s['text']))
     r=fz.Rect(sp['bbox']);us=[]
     for m in re.finditer(r'<use [^>]*?xlink:href="#([^"]+)"[^>]*?transform="matrix\(([^)]+)\)"[^>]*/>',sv):
         v=[float(x) for x in re.split('[ ,]+',m[2])]
-        if r.x0-2<=v[4]<=r.x1+2 and r.y0<=v[5]<=r.y1:us.append((m[1],v))
+        if r.x0-2<=v[4]<=r.x1+2 and abs(v[5]-sp['origin'][1])<2:us.append((m[1],v))
+    if only is not None:
+        us=[us[only]];w=.62*sp['size'];r=fz.Rect(us[0][1][4],r.y0,us[0][1][4]+w,r.y1);text='x'
     out=[]
     for i,v in us:
         d=re.search(r'id="'+re.escape(i)+r'"[^>]*?\bd="([^"]*)"|\bd="([^"]*)"[^>]*?id="'+re.escape(i)+'"',sv);d=d and (d[1] or d[2])
@@ -67,6 +69,11 @@ def outline(n,font,text):
     return svg(r.width,r.height,'<g fill="currentColor">'+''.join(out)+'</g>')
 banner=outline(37,'Banner','Systems of Intelligence')
 # its character set, page 28 (the playbook page has no J, 7 or 8)
+# Deck Regular isn't in the web kit either, so it is outlined too; its J comes from the page title
+dset={c:outline(27,'Deck',c) for c in 'ABCDEFGHIKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234569&@!$(*'}
+dset['J']=outline(28,'Deck','Forma DJR',7)
+deck=dict(sub=outline(37,'Deck','Powered by Finarkein'),forma=outline(28,'Deck','Forma DJR'),deck=outline(27,'Deck','Deck'),banner=outline(28,'Deck','Banner'))
+bold=outline(29,'Text-Bold','Bold')
 bset={c:outline(28,'Banner',c) for c in 'ABCDEFGHIKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234569&@!$(*'}
 for k,(n,b,z) in dict(clearspace=(16,(840,250,1740,990),1.4),cobrand=(17,(750,250,1860,960),1.2),misuse1=(20,(40,160,1880,1000),1),misuse2=(21,(40,150,1880,1000),1),profile=(18,(830,200,1860,1000),1.2),nexus=(41,(620,190,1850,1010),1.2)).items():
     p=D[n-1].get_pixmap(matrix=fz.Matrix(z,z),clip=fz.Rect(b),alpha=False);Image.frombytes('RGB',(p.width,p.height),p.samples).save(A/'images'/f'{k}.webp',quality=88)
@@ -92,6 +99,24 @@ art('sample-positive','#AED2FB','#E1FF76','#132318');art('sample-negative','#ED6
 Image.alpha_composite(Image.new('RGBA',src.size,'#FFFCF5'),src).convert('RGB').resize((1000,1000)).save(A/'illustrations/sample-source.webp',quality=88)
 (A/'line-art').mkdir();line={}
 for k in C['lineArt']['items']:line[k]=(S/'line-art'/f'{k}.svg').read_text();(A/'line-art'/f'{k}.svg').write_text(line[k])
+# page art: brand images sampled to a 116 x 62 grid of tones, one hex digit per cell
+from PIL import ImageDraw,ImageChops,ImageOps
+GW,GH=116,62
+def pack(im):return ''.join('0123456789abcdef'[min(15,round(v/17))] for v in im.convert('L').resize((GW,GH),Image.LANCZOS).tobytes())
+def line_art(k,cx=74,rows=54):
+    d=fz.open(stream=line[k].encode(),filetype='svg');z=3;q=d[0].get_pixmap(matrix=fz.Matrix(z,z),alpha=False);im=Image.frombytes('RGB',(q.width,q.height),q.samples)
+    ink=ImageChops.difference(im,Image.new('RGB',im.size,im.getpixel((2,2)))).convert('L').point(lambda v:255 if v>26 else 0)
+    b=ink.getbbox();m=ink.crop((b[0]-6,b[1]-6,b[2]+6,b[3]+6));o=m.copy();ImageDraw.floodfill(o,(0,0),128)
+    body=o.point(lambda v:0 if v==128 else 82);t=ImageChops.lighter(body,m)
+    h=rows*10;w=round(t.width*h/t.height)
+    if w>84*10:h=round(h*840/w);w=840
+    c=Image.new('L',(GW*10,GH*10),0);c.paste(t.resize((w,h)),(cx*10-w//2,(GH*10-h)*3//4));return pack(c)
+art_={}
+for k,n in dict(introduction='financial-signals',logo='institutional-banking',shapes='taxation',illustration='investment',icons='insurance',**{'in-use':'pension'}).items():art_[k]=line_art(n)
+v=fz.Pixmap(D,next(i['xref'] for i in D[33].get_image_info(xrefs=True) if i['width']>1000));v=fz.Pixmap(fz.csRGB,v) if v.n!=3 else v
+land=Image.frombytes('RGB',(v.width,v.height),v.samples).crop((420,0,1388,505)).convert('L');art_['messaging']=pack(ImageOps.invert(ImageOps.autocontrast(land,cutoff=2)))
+la=src.split()[3];lt=Image.new('L',src.size,0);lt.paste(ImageOps.invert(src.convert('L')).point(lambda v:90+v*165//255),mask=la);b=la.point(lambda v:255 if v>120 else 0).getbbox();lt=lt.crop(b);h=560;w=lt.width*h//lt.height
+c=Image.new('L',(GW*10,GH*10),0);c.paste(lt.resize((w,h)),(740-w//2,40));art_['color']=pack(c)
 # tokens
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in(0,2,4));slug=lambda s:s.lower().replace(' ','-')
 css=':root {\n'+''.join(f'  --{slug(n)}: #{h};\n' for n,h,_,_ in C['colors'])+'''  --font-title: "Forma DJR Banner", "forma-djr-banner", "forma-djr-deck", "Inter Tight", Arial, sans-serif;
@@ -111,7 +136,7 @@ pr['introduction']=f"## About Finarkein\n{C['about']}\n\nPositioning statement: 
 pr['messaging']=f"## Voice\nWrite in these six traits:\n{kv(C['traits'])}\n\nPoint of view:\n{kv(C['action'])}\n\nArchetypes: "+'; '.join(f'{a} ({b.lower()}): {c.lower()}' for a,b,c in C['archetypes'])+"\n\nBalance (1 = fully left, 7 = fully right):\n"+ul(f'{a} to {b}: {n or "not set"}' for a,b,n in C['spectrum'])+"\n\nNever invent a number, client or result. If proof is missing, say what is needed."
 pr['logo']="## Logo\nFiles: assets/logos/ (horizontal, vertical, symbol, wordmark; each in infra-green and data-beam, SVG and PNG). Always use these files. Never redraw or generate the logo.\n\n"+ul(C['logoRules'])+"\n\nMinimum sizes (screen / print):\n"+ul(f'{a}: {b} / {c}' for a,b,c in C['minSizes'])+"\n\nDo not:\n"+ul(C['logoDont'])
 pr['color']="## Colour\n"+'\n'.join(f"{g}. {t}\n"+ul(f"{n}: #{h}, RGB {' '.join(map(str,rgb(h)))}, CMYK {c}" for n,h,c,q in C['colors'] if q==g) for g,t in C['groups'].items())+"\n\nApproved foregrounds by background:\n"+kv((k,', '.join(v)) for k,v in C['pairsDo'].items())+"\n\nNever pair (background: foreground):\n"+kv((k,', '.join(v)) for k,v in C['pairsDont'].items())+"\n\nRules:\n"+ul(C['colorRules'])+"\n\nAn approved pair is not always readable as text. Check for at least 4.5:1 contrast on body text."
-pr['typography']="## Typography\n"+ul(f'{r}: {n}. Weights: {w}. Line height {l}. Tracking {t}.' for n,r,w,l,t in C['type'])+"\n\n"+ul(C['typeRules'])+"\n\nForma DJR alternates on: "+', '.join(C['alternatesOn'])+"\nIn CSS: font-feature-settings: "+C['fontFeatures']+";"+"\n\nIf Forma DJR is not available, use Inter Tight as a stand-in and say so."
+pr['typography']="## Typography\n"+ul(f'{r}: {n}. Weights: {w}. Line height {l}. Tracking {t}.' for n,r,w,l,t in C['type'])+"\n\n"+ul(C['typeRules'])+"\n\nRelative sizes: "+', '.join(f'{l[1]} {l[6]}' for l in C['typeSystem']['levels'])+". "+C['typeSystem']['note']+"\n\nForma DJR alternates on: "+', '.join(C['alternatesOn'])+"\nIn CSS: font-feature-settings: "+C['fontFeatures']+";"+"\n\nIf Forma DJR is not available, use Inter Tight as a stand-in and say so."
 pr['shapes']="## Shapes and layers\nFiles: assets/shapes/\n"+ul(f'{n}: {m.lower()}' for _,n,m in C['shapes'])+"\n\n"+ul(C['shapeRules'])+f"\n\nThree-layer model. {C['layerText']}\n"+kv(C['layers'])
 pr['icons']="## Icons\nFiles: assets/icons/ ("+', '.join(C['icons'])+")\nUse an existing icon before drawing a new one.\n\n"+ul(C['iconRules'])
 I=C['illustration']
@@ -122,7 +147,7 @@ pages={k:head+v+'\n' for k,v in pr.items()};pages['ai-guidelines']=full
 for k,v in pages.items():(A/'prompts'/f'{k}.md').write_text(v)
 (R/'llms.txt').write_text(full)
 sizes={str(p.relative_to(A)):Image.open(p).size for d in('images','illustrations') for p in sorted((A/d).iterdir())}
-(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,bset=bset,line=line,prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
+(R/'data.js').write_text('window.BRAND='+json.dumps(dict(c=C,logos=logos,shapes=shapes,icons=icons,banner=banner,art=art_,bset=bset,dset=dset,deck=deck,bold=bold,line=line,prompts=pages,sizes=sizes,css=css,json=(A/'tokens.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';\n')
 z=R/'finarkein-brand-assets.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as q:
     for p in sorted(A.rglob('*')):

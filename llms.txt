@@ -132,6 +132,8 @@ An approved pair is not always readable as text. Check for at least 4.5:1 contra
 - Use DM Mono only for labels, data statistics, tags, captions and similar emphasis. Never for headlines or body paragraphs.
 - Forma DJR is licensed through Adobe Fonts. Don’t share the font files; each user needs their own licence.
 
+Relative sizes: Captions 26, H1, title 98, H2, subtitle 64, Body 35. Forma DJR Deck and Text sizes can vary across media to suit the layout and content. These proportions are the playbook’s.
+
 Forma DJR alternates on: G with beard, R with curved leg, J with tail, I with serif, Q with tail, a with tail, y with tail
 In CSS: font-feature-settings: "ss01", "ss02", "ss04", "ss06", "ss07", "ss08", "ss10";
 
