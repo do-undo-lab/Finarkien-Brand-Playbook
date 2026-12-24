@@ -7,7 +7,7 @@ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/
 const G=d=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const g={copy:G('<path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/>'),down:G('<path d="M8 2v8M4.8 7 8 10.2 11.2 7M2.5 13.5h11"/>'),tick:G('<path d="m3 8.5 3.2 3.2L13 5"/>'),chev:G('<path d="m6 3.5 4.5 4.5L6 12.5"/>'),out:G('<path d="M6 3h7v7M13 3 4 12"/>')};
 /* one icon slot: the action's icon, and the tick that replaces it once copied */
-const slot=k=>`<i class="g">${g[k]}${k=='copy'?g.tick:''}</i>`;
+const slot=k=>`<i class="g ${k}">${g[k]}${k=='copy'?g.tick:''}</i>`;
 const act=(attr,v,icon,label,aria)=>`<button data-${attr}="${v}" aria-label="${aria}">${slot(icon)}${label}</button>`;
 const val=(v,n,l=v)=>`<button data-copy="${v}" data-name="${n}" aria-label="Copy ${n}, ${v}">${slot('copy')}${l}</button>`;
 const slant=(text,icon,attrs,tag='button')=>`<${tag} class="slant" ${attrs}><span>${text}</span>${slot(icon)}</${tag}>`;
@@ -65,7 +65,7 @@ const P=[
  row('Personality',cols(C.traits)),
  row('Point of view',cols(C.action)),
  row('Archetypes',cols(C.archetypes.map(([a,b,c])=>[a,`${b}. ${c}.`]))),
- row('Brand spectrum',`<p>Where the brand sits between each pair of qualities.</p><div class="spec">${C.spectrum.map(([a,b,n])=>`<div><span>${a}</span><ol aria-label="${n?`Position ${n} of 7`:'Not set in the playbook'}">${[1,2,3,4,5,6,7].map(i=>`<li${i==n?' class="on"':''}></li>`).join('')}</ol><span>${b}</span></div>`).join('')}</div>`)]],
+ row('Brand spectrum',`<p>Where the brand sits between each pair of qualities.</p><div class="spec">${C.spectrum.map(([a,b,n])=>`<div><span>${a}</span><ol aria-label="${n?`Position ${n} of 7`:'Not set in the playbook'}">${[1,2,3,4,5,6,7].map(i=>`<li${i==n?' class="on"':''}></li>`).join('')}</ol><span>${b}</span>${n?'':'<em>Not set in the playbook</em>'}</div>`).join('')}</div>`)]],
 ['Logo','Logo','The mark is a visual metaphor for what we do: bringing fragmented data together to create structured, actionable intelligence. Always use these files, and never redraw it.',[
  ...C.logoUse.map(([k,n,d])=>wide(n,{horizontal:'The default. Use it wherever the full name fits.',vertical:'For square and narrow spaces.',symbol:'Only when space is too tight for the name.',wordmark:'The name without the symbol.'}[k],logoSet(k,n.toLowerCase()+' logo'))),
  row('Clear space',`${rules(C.logoRules.slice(2,5))}${fig('clearspace','X is the height of the logotype. Keep X/2 clear on every side.')}`),
@@ -90,7 +90,7 @@ const P=[
  wide('Three-layer model',C.layerText,`<div class="split">${fig('three-layers','Surface, information and reveal')}<div class="steps">${C.layers.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div>`)]],
 ['Illustration','Illustration','We illustrate in two ways. Photos and video are redrawn in brand shapes, so they read as data. Line drawings explain financial ideas with one familiar object.',[
  wide('Shape illustrations',C.illustration.about,cells(3,[['sample-source.webp','The source photo'],['sample-positive.png','Positive set'],['sample-negative.png','Negative set']].map(([f,t])=>fig('illustrations/'+f,t)).join(''))),
- wide('Illustration Maker','Drop in a photo or video, adjust it, then export. Your files stay on your computer. Made by KrAryan at do/undo.',`<iframe src="illustration-maker/index.html" title="Finarkein Illustration Maker" allow="fullscreen" loading="lazy"></iframe><div class="lead"><a class="btn" href="illustration-maker/index.html" target="_blank">${slot('out')}Open full screen</a></div>`),
+ wide('Illustration Maker','Drop in a photo or video, adjust it, then export. Your files stay on your computer.',`<iframe src="illustration-maker/index.html" title="Finarkein Illustration Maker" allow="fullscreen" loading="lazy"></iframe><div class="lead"><a class="btn" href="illustration-maker/index.html" target="_blank">${slot('out')}Open full screen</a></div>`),
  row('On-brand settings',table(C.illustration.settings[0],C.illustration.settings.slice(1).map(r=>r.map(v=>v.replace(/#[0-9A-F]{6}/,m=>`<button class="hexb" data-copy="${m}" data-name="${m}"><span class="dot" style="background:${m}"></span>${m}</button>`))))),
  row('Shape rules',rules(C.illustration.rules)),
  wide('Line illustrations',C.lineArt.about,cells(3,C.lineArt.items.map(k=>`<div class="asset"><div class="art"><img src="assets/line-art/${k}.svg" width="880" height="500" loading="lazy" alt=""></div><p>${title(k)}</p><div class="acts">${act('cline',k,'copy','SVG',`Copy ${title(k)} as SVG`)}${act('dline',k,'down','SVG',`Download ${title(k)} as SVG`)}</div></div>`).join(''))),
@@ -100,9 +100,9 @@ const P=[
  wide('Icon set','Click an icon to use it. The playbook doesn’t name its icons, so these names are descriptive.',`<div class="lead"><div class="seg" role="group" aria-label="When I click an icon">${[['copy','Copy SVG'],['save','Download SVG']].map(([k,l],i)=>`<button data-im="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div></div><div class="cells icons">${C.icons.map(k=>`<button class="ico" data-icon="${k}">${icons[k]}<span>${k}</span></button>`).join('')}</div>`),
  row('Icon rules',rules(C.iconRules))]],
 ['In use','In use','How the system looks once it leaves this guide: on a company profile, beside a partner’s logo, and at an event.',[
- wide('Profiles','The symbol works alone here because the name sits beside it.',cells(1,fig('profile','Browser tab and company profile'))),
+ wide('Profiles','The symbol works alone here because the name sits beside it.',`<div class="cells duo" style="--n:2">${fig('browser','Browser tab')}${fig('company','Company profile')}</div>`),
  wide('Partner lockups',C.logoRules[5],cells(1,fig('cobrand','Horizontal and stacked co-branding'))),
- wide('Co-branded event','Every partner logo gets equal weight.',cells(1,fig('nexus','Nexus and Columbia Engineering invitation')))]],
+ wide('Co-branded event','Every partner logo gets equal weight.',`<div class="cells duo" style="--n:2">${fig('invite','Invitation')}${fig('screen','Event graphic')}</div>`)]],
 ['AI guidelines','AI guidelines','Your AI agent can work on-brand from its first draft. Give it the whole brand in one paste, or just the page it needs.',[
  row('Full brand prompt',`<p class="mid">Paste this at the start of a chat, or save it as project instructions. Attach the asset files when the work needs a logo, icon or shape.</p><div class="rowb">${slant('Copy full prompt','copy','data-prompt="ai-guidelines"')}<button class="btn" data-text="save">${slot('down')}Download as Markdown</button></div><pre>${prompts['ai-guidelines'].replace(/</g,'&lt;')}</pre>`),
  row('Single topics',`<p>A shorter prompt keeps the agent focused on one job.</p><div class="rowb">${['introduction','messaging','logo','color','typography','shapes','illustration','icons'].map(k=>`<button class="btn" data-prompt="${k}">${slot('copy')}${k=='color'?'Colour':title(k)}</button>`).join('')}</div>`),
@@ -197,7 +197,7 @@ const cover={
  shapes:`<div class="cv-shp">${['circle','cross','triangle','squircle'].map(k=>shapes[k]).join('')}</div>`,
  illustration:`<div class="cv-ill"><img src="assets/line-art/institutional-banking.svg" width="880" height="500" loading="lazy" alt=""></div>`,
  icons:`<div class="cv-ico">${['lock','strategy','expand','bank','target','link','idea','telescope'].map(k=>icons[k]).join('')}</div>`,
- 'in-use':`<div class="cv-use">${img('images/nexus.webp','')}</div>`,
+ 'in-use':`<div class="cv-use">${img('images/invite.webp','')}</div>`,
  'ai-guidelines':`<div class="cv-ai"><p># Finarkein brand context</p><p>Follow these rules when you write or design for Finarkein.</p><p>## Voice<br>- Anticipatory<br>- Decisive<br>- Evidence-led</p></div>`,
  exports:`<div class="cv-exp">${['SVG','PNG','CSS','JSON','MD','ZIP'].map(k=>`<span>${k}</span>`).join('')}</div>`};
 const covers=l=>`<div class="covers">${l.map(x=>`<a class="cover" href="#${x.id}"><div class="cvp">${cover[x.id]}</div><span class="pill">${x.n}${slot('chev')}</span></a>`).join('')}</div>`;
@@ -214,7 +214,7 @@ const route=()=>{const h=location.hash.slice(1),sec=h.includes('--')?h:null,p=P.
  menu(false,first);
  if(p!==cur){cur=p;stop?.();stop=null;const i=P.indexOf(p),pk=prompts[p.id]?p.id:'ai-guidelines';
  const more=[P[i+1]||P[1],P[i+2]||P[i+1]&&P[1]||P[2]];
- $('#main').innerHTML=`<div class="col"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}${i?`<section class="wide more"><header><h2>More sections</h2></header>${covers(more)}</section>`:''}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div><a class="sign" href="#introduction" aria-label="Back to the introduction">${logos.horizontal}</a></footer></div>`;
+ $('#main').innerHTML=`<div class="col"><div class="hero"><canvas aria-hidden="true"></canvas><h1>${p.t}</h1><button class="tab" data-prompt="${pk}">${slot('copy')}${pk==p.id&&p.id!='ai-guidelines'?'Copy page as prompt':'Copy brand as prompt'}</button></div><p class="lede">${p.d}</p>${i?'':`<div id="introduction--contents" class="toc">${covers(P.slice(1))}</div>`}${p.s.map(x=>`<section id="${p.id}--${slug(x.t)}" class="${x.w?'wide':'row'}">${x.w?`<header><h2>${x.t}</h2><p>${x.intro}</p></header>${x.h}`:`<h2>${x.t}</h2><div class="body">${x.h}</div>`}</section>`).join('')}${i?`<section class="wide more"><header><h2>More sections</h2></header>${covers(more)}</section>`:''}<footer><div class="fl"><p>Finarkein brand guidelines, 2026</p><a href="finarkein-brand-assets.zip" download>Brand assets</a><a href="llms.txt" target="_blank">Text version</a><p>Made at do/undo</p></div><a class="sign${i?' quiet':''}" href="#introduction" aria-label="Back to the introduction">${logos.horizontal}</a></footer></div>`;
  document.querySelectorAll('#main :is([data-copy],[data-prompt],[data-csvg],[data-cpng],[data-cshape],[data-cline],[data-icon],[data-text=css],[data-text=json],[data-text=type])').forEach(x=>x.dataset.ok='Copied');
  [...$('#nav').children].forEach((e,n)=>{if(n%2)e.hidden=(n-1)/2!=i;else n/2==i?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')});
  document.title=(i?p.t+' · ':'')+'Finarkein brand guidelines';{const st=[field($('.hero canvas'),p.id,{assemble:!i&&first})];document.querySelectorAll('[data-field]').forEach(c=>st.push(field(c,c.dataset.field,{host:c.closest('.cover'),cell:6,cx:58,reach:.8})));stop=()=>st.forEach(f=>f())}iconMode='copy';check();if(!first)$('#main').focus({preventScroll:true})}
