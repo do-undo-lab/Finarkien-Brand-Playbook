@@ -80,7 +80,7 @@ dset['J']=outline(28,'Deck','Forma DJR',7)
 deck=dict(sub=outline(37,'Deck','Powered by Finarkein'),forma=outline(28,'Deck','Forma DJR'),deck=outline(27,'Deck','Deck'),banner=outline(28,'Deck','Banner'))
 bold=outline(29,'Text-Bold','Bold')
 bset={c:outline(28,'Banner',c) for c in 'ABCDEFGHIKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234569&@!$(*'}
-for k,(n,b,z) in dict(clearspace=(16,(840,250,1740,990),1.4),cobrand=(17,(750,250,1860,960),1.2),misuse1=(20,(40,160,1880,1000),1),misuse2=(21,(40,150,1880,1000),1),browser=(18,(1118,214,1846,592),1.6),company=(18,(840,596,1856,1000),1.4),screen=(41,(630,596,1262,1000),1.7),invite=(41,(1270,196,1842,1000),1.5)).items():
+for k,(n,b,z) in dict(clearspace=(16,(840,250,1740,990),1.4),cobrand=(17,(750,250,1860,960),1.2),misuse1=(20,(40,160,1880,1000),1),misuse2=(21,(40,150,1880,1000),1),browser=(18,(1135,233,1801,553),1.7),company=(18,(851.5,603.5,1823,976),1.4),screen=(41,(638.5,609.5,1242,984),1.7),invite=(41,(1285,237,1811,983),1.6)).items():
     p=D[n-1].get_pixmap(matrix=fz.Matrix(z,z),clip=fz.Rect(b),alpha=False);Image.frombytes('RGB',(p.width,p.height),p.samples).save(A/'images'/f'{k}.webp',quality=88)
 p=D[33].get_pixmap(matrix=fz.Matrix(1.6,1.6),clip=fz.Rect(1107,192,1774,941),alpha=False);Image.frombytes('RGB',(p.width,p.height),p.samples).save(A/'images/three-layers.webp',quality=90)
 # illustration samples: the Illustration Maker's own thresholds and stamps, with palette colours
